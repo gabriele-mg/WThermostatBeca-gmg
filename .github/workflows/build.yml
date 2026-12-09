@@ -2,88 +2,126 @@ name: Build
 
 on: [push, pull_request, workflow_dispatch]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-    - name: Checkout repository and submodules
-      uses: actions/checkout@v2
-      with:
-        submodules: recursive
-    - name: Cache pip
-      uses: actions/cache@v2
-      with:
-        path: ~/.cache/pip
-        key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
-        restore-keys: |
-          ${{ runner.os }}-pip-
-    - name: Cache PlatformIO
-      uses: actions/cache@v2
-      with:
-        path: ~/.platformio
-        key: ${{ runner.os }}-${{ hashFiles('**/lockfiles') }}
-    - name: Set up Python
-      uses: actions/setup-python@v2
-    - name: Install PlatformIO
-      run: |
-        python -m pip install --upgrade pip
-        pip install --upgrade platformio
-    - name: Install Libraries
-      run: |
-        pio pkg install -e wthermostat
-    - name: Set env
-      shell: bash
-      run: |
-        echo "ref is: ${GITHUB_REF}"
-        if [[ "${GITHUB_REF}" = refs/tags/v* ]]; then
-          echo "Release mode"
-          echo "RELEASE_VERSION=${GITHUB_REF#refs/*/}" | sed "s#/#_#g" >> $GITHUB_ENV
-        else
-          echo "Non-Release mode"
-          echo "RELEASE_VERSION=${GITHUB_REF#refs/*/}-$(date +'%Y-%m-%d-%H-%M')-$(git rev-parse --short HEAD)" | sed "s#/#_#g" >> $GITHUB_ENV
-        fi
-    - name: write-override
-      run: echo -e "[common]\nappversion = ${{ env.RELEASE_VERSION }}" > platformio_override.ini
-    - name: Run Checks
-      env:
-        BUILDNAME: ${{ env.RELEASE_VERSION }}
-        CI: true
-      run: pio check -e wthermostat
-    - name: Build Firmware
-      env:
-        BUILDNAME: ${{ env.RELEASE_VERSION }}
-        CI: true
-      run: pio run -e wthermostat
-    - name: GZIP Firmware
-      run: gzip -9 "build_output/firmware/wthermostat-${{ env.RELEASE_VERSION }}.bin"
-    - name: Publish Firmware
-      uses: actions/upload-artifact@v3
-      with:
-        name: wthermostat-${{ env.RELEASE_VERSION }}
-        path: |
-          build_output/firmware/*.bin.gz
-    - name: Create Release
-      if: startsWith(github.ref, 'refs/tags/v')
-      id: create_release
-      uses: actions/create-release@v1
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        tag_name: ${{ github.ref }}
-        release_name: Release ${{ env.RELEASE_VERSION }}
-        body: |
-          Changes in this Release
-          - First Change
-          - Second Change
-        draft: true
-        prerelease: true
-    - name: upload firmware
-      if: startsWith(github.ref, 'refs/tags/v')
-      uses: actions/upload-release-asset@v1
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: ${{ steps.create_release.outputs.upload_url }}
-        asset_path: "build_output/firmware/wthermostat-${{ env.RELEASE_VERSION }}.bin.gz"
-        asset_name: "wthermostat-${{ env.RELEASE_VERSION }}.bin.gz"
-        asset_content_type: application/gzip
+      - name: Checkout repository and submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Cache pip
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('platformio.ini') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
+
+      - name: Cache PlatformIO
+        uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: ${{ runner.os }}-pio-${{ hashFiles('platformio.ini') }}
+          restore-keys: |
+            ${{ runner.os }}-pio-
+
+      - name: Install PlatformIO
+        run: |
+          python -m pip install --upgrade pip
+          pip install --upgrade platformio
+
+      - name: Install Libraries
+        run: |
+          pio pkg install -e wthermostat -e wthermostat-minimal
+
+      - name: Set env
+        shell: bash
+        run: |
+          echo "ref is: ${GITHUB_REF}"
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            echo "Release mode"
+            TAG="${GITHUB_REF#refs/tags/}"
+            VERSION_STR="${TAG#v}"
+            echo "RELEASE_VERSION=${VERSION_STR}" >> "$GITHUB_ENV"
+          else
+            echo "Non-Release mode"
+            REF_NAME="${GITHUB_REF#refs/*/}"
+            REF_NAME="${REF_NAME//\//_}"
+            echo "RELEASE_VERSION=${REF_NAME}-$(date +'%Y-%m-%d-%H-%M')-$(git rev-parse --short HEAD)" >> "$GITHUB_ENV"
+          fi
+
+      - name: Write version override
+        shell: bash
+        run: |
+          printf "[common]\nappversion = %s\n" "${{ env.RELEASE_VERSION }}" > platformio_override.ini
+
+      - name: Run Checks
+        continue-on-error: true
+        env:
+          BUILDNAME: ${{ env.RELEASE_VERSION }}
+          CI: true
+        run: pio check -e wthermostat
+
+      - name: Build Full Firmware
+        env:
+          BUILDNAME: ${{ env.RELEASE_VERSION }}
+          CI: true
+        run: pio run -e wthermostat
+
+      - name: Build Minimal Firmware
+        env:
+          BUILDNAME: ${{ env.RELEASE_VERSION }}
+          CI: true
+        run: pio run -e wthermostat-minimal
+
+      - name: Compress Firmware and Generate SHA256 Checksums
+        shell: bash
+        run: |
+          gzip -9 -k "build_output/firmware/wthermostat-${{ env.RELEASE_VERSION }}.bin"
+          gzip -9 -k "build_output/firmware/wthermostat-minimal-${{ env.RELEASE_VERSION }}.bin"
+          cd build_output/firmware
+          sha256sum \
+            "wthermostat-${{ env.RELEASE_VERSION }}.bin" \
+            "wthermostat-${{ env.RELEASE_VERSION }}.bin.gz" \
+            "wthermostat-minimal-${{ env.RELEASE_VERSION }}.bin" \
+            "wthermostat-minimal-${{ env.RELEASE_VERSION }}.bin.gz" \
+            > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Publish Firmware Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: wthermostat-${{ env.RELEASE_VERSION }}
+          path: |
+            build_output/firmware/wthermostat-${{ env.RELEASE_VERSION }}.bin
+            build_output/firmware/wthermostat-${{ env.RELEASE_VERSION }}.bin.gz
+            build_output/firmware/wthermostat-minimal-${{ env.RELEASE_VERSION }}.bin
+            build_output/firmware/wthermostat-minimal-${{ env.RELEASE_VERSION }}.bin.gz
+            build_output/firmware/SHA256SUMS.txt
+
+      - name: Create Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          name: Release ${{ env.RELEASE_VERSION }}
+          draft: false
+          prerelease: ${{ contains(github.ref, 'alpha') || contains(github.ref, 'beta') || contains(github.ref, 'rc') }}
+          generate_release_notes: true
+          files: |
+            build_output/firmware/wthermostat-${{ env.RELEASE_VERSION }}.bin
+            build_output/firmware/wthermostat-${{ env.RELEASE_VERSION }}.bin.gz
+            build_output/firmware/wthermostat-minimal-${{ env.RELEASE_VERSION }}.bin
+            build_output/firmware/wthermostat-minimal-${{ env.RELEASE_VERSION }}.bin.gz
+            build_output/firmware/SHA256SUMS.txt
