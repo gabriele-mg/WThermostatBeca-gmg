@@ -15,7 +15,7 @@ Steps are in general:
 ## 1. Connect to the WiFi Access Point of the Thermostat
 
 * The thermostat becomes an Access Point when it's started first time after flashing with no configuration.
-* The AccessPoint is named `Thermostat-xxxxxx`. Default password is `12345678`
+* The AccessPoint is named `WThermostat-<chipId>`. Default password is `12345678`
 * Use your Smartphone or any other WiFi Client with web browser and connect to the Thermostat.
 * You'll get an IP Address by DHCP in Range 192.168.4.0/24
 
@@ -25,16 +25,17 @@ Steps are in general:
   * On Android Smartphones this Page opens automatically as a captive portal
 * Go to 'Configure Network'
 * Fill out 'Hostname/Idx' (unique id of your choice), 'WiFi SSID' (only 2.4G, Name is case sensitive), 'Password' for WiFi
+* Optionally configure static network parameters ('IP Address', 'Netmask', 'Gateway', 'DNS1', 'DNS2') or leave them empty to use DHCP
 * If you don't want to use MQTT, press 'Save Configuration' and wait for reboot of device.
 
 ![homeassistant](docs/images/Setup_Network.png)  
 
-## 2. Configure MQTT (optional) and HASS Autodiscovery
+## 3. Configure MQTT (optional) and HASS Autodiscovery
 
 * Stay at page 'Network configuration'
 * Select checkbox 'Support MQTT', web page will extend
 * Fill out 'MQTT Server', 'MQTT User' (optional), 'MQTT password' (optional) and 'MQTT topic'
-* If you are using Home Assistant then check "Support Autodiscovery for Home Assistant using MQTT".
+* If you are using Home Assistant then check "Support Autodiscovery for Home Assistant using MQTT". In `2026.12.0-gmg`, Home Assistant registers up to 7 entities (`climate`, Temperature, Floor Temperature when enabled on BHT-002, WiFi RSSI, IP Address, `Child Lock` switch, `Switch Back to Auto` switch). You can re-trigger autodiscovery anytime via MQTT topic `<your_topic>/cmnd/things/thermostat/hassdiscovery`.
 * For some other Smart Home Server (e.g. OpenHAB) optionally check "Send all values also as single values via MQTT" (then you don't have to parse JSON-Strings from summarized output).
 * Press 'Save Configuration' and wait for reboot of device.
 
@@ -56,16 +57,15 @@ Steps are in general:
 
 * Open the webpage of the thermostat in your favorite browser `http://<device_ip>/`
 
-## 3. Configure thermostat device
+## 5. Configure thermostat device
 
 * Go to 'Configure device'
 * Choose your thermostat **model**
 * Choose, if heating or cooling **relay monitor hardware hack** should be enabled. Hardware modification necessary to work, see <https://github.com/klausahrenberg/WThermostatBeca/issues/17#issuecomment-552078026>
-* **Relay State Calculation**: The WiFi-Module does not know without the Hardware Hack if the Realy is Opened or Closed.
+* **Relay State Calculation**: The WiFi-Module does not know without the Hardware Hack if the Relay is Opened or Closed.
    But we can calculate the state, based on the measured temperature.
-   Set this paramter to the same Deadzone/Deadband-Temperature value which is confired at thermostat settings (BHT-002: Option Code 2, BAC-002: Option Code C). Value is between 1 and 5 degree Celsius, factory default is 1.
+   Set this parameter to the same Deadzone/Deadband-Temperature value which is configured at thermostat settings (BHT-002: Option Code 2, BAC-002: Option Code C). Value is between 1 and 5 degree Celsius, factory default is 1.
    Does not apply if state of Relay is configured to Hardware-Hack.
-setting to calculate the state of the Heating Relay
 * Choose if **floor sensor** values should be reported (enable if you have floor sensor connected and are running in 'AL'-Mode). See also next section
 * Choose if the thermostat should **switch back from manual heating mode** to schedule mode at the next scheduled period change
 * Choose **workday and weekend** start in your region
@@ -85,7 +85,7 @@ In settings menu of MCU (option 4) you can switch between internal (IN), externa
   * See [Issue #27](https://github.com/fashberg/WThermostatBeca/issues/27) with Workaround by @IanAdd with Home Assistant controlled Heating/Idle state depending on floorTemperature
   * Hint: Long pressing the rightest button for 5 seconds (while device switched on) the displays shows external temperature.
 
-## 4. Configure clock settings
+## 6. Configure clock settings
 
 * Go to 'Configure clock'
 * Modify 'NTP server' for time synchronization
@@ -111,7 +111,7 @@ In settings menu of MCU (option 4) you can switch between internal (IN), externa
   | America/New_York | 99 | 2,3,0,2,-240 | 1,11,0,2,-300 | DST from 2nd Sunday in March at 2 o'clock with -4h Offset from UTC and ends at first sunday in November at 3 o clock with -5h offset during standard time
   | Australia/Sydney | 99 | 1,10,1,2,660 | 1,4,1,3,600 | DST from first Sunday in October at 2 o'clock with 11h Offset from UTC and ends at first sunday in April at 3 o clock with 10h offset during standard time
 
-## 5. Troubleshooting
+## 7. Troubleshooting
 
 ### Logging
 
@@ -128,6 +128,6 @@ If you cannot access your device, try to switch to Access-Point mode:
 * Power off the device by Pressing the button in the middle.
 * Then press the "down" button (most right) for about 8 seconds.
 * The Screen starts to blink and shows a WiFi-Icon.
-* The thermostat is now an Access Point named `Thermostat-xxxxxx`. Default password is `12345678`
+* The thermostat is now an Access Point named `WThermostat-<chipId>`. Default password is `12345678`
 * Now you can fix network settings.
 * Saving settings or pressing power button switches back to Station mode

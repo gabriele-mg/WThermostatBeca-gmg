@@ -44,6 +44,11 @@ Fork by @gabriele-mg based on `fashberg/WThermostatBeca` (`1.23.beta1-fas` / `b5
   * `wthermostat-2026.12.0-gmg`: `449,552 B` `.bin` / `313,194 B` `.bin.gz` (RAM `41.6%`, Flash `43.5%`) — supports direct `.bin.gz` OTA from `1.22-fas` as well as two-step via `-minimal`
   * `wthermostat-minimal-2026.12.0-gmg`: `356,672 B` `.bin` / `254,600 B` `.bin.gz` (RAM `38.2%`, Flash `34.4%`) — verified transparent downgrade to `1.23.beta1-fas` and safe SoftAP-reset downgrade to `1.22-fas`
 
+### CI/CD & Documentation
+
+* Modernized `.github/workflows/build.yml` (`actions/checkout@v4`, `actions/setup-python@v5`, `actions/cache@v4`, `actions/upload-artifact@v4`, `softprops/action-gh-release@v2`), building both `wthermostat` and `wthermostat-minimal` `.bin` and `.bin.gz` images plus `SHA256SUMS.txt`
+* Updated `README.md`, `Flashing.md`, `Configuration.md`, and `Installation.md` with step-by-step `1.22-fas` OTA upgrade and `wthermostat-minimal` downgrade procedures, SoftAP `WThermostat-<chipId>` details, Static IP & Home Assistant autodiscovery documentation, and fixed broken links/heading numbering
+
 ## Version 1.23-fas
 
 * Support for static IP-Addresses - thanks to @N-b-dy

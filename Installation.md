@@ -2,7 +2,7 @@
 
 Here is a quick overview of installing the Beca/Moes thermostat hardware.
 
-For Software installation see [Flasing.md](Flasing.md) and [Configuration.md](Configuration.md).
+For Software installation see [Flashing.md](Flashing.md) and [Configuration.md](Configuration.md).
 
 ## ATTENTION
 
@@ -25,14 +25,14 @@ Open old thermostat. Check function of inputs and outputs and notice the wiring.
 
 ![install-001](docs/images/install-001.jpg)  
 
-## 2. Remove Display-Unit
+## 3. Remove Display-Unit
 
 You better should remove Processor-WiFi-Unit from Relays-Body before you'are going to install.
 The surface is very sensitive for scratches.
 
 ![install-002](docs/images/install-002.jpg)  
 
-## 3. Wiring
+## 4. Wiring
 
 This images are showing the **GA-Version**, which has two Relays:
 
@@ -62,11 +62,11 @@ Often you only need Output 2 (Open) and Input 3 (N) and 4 (L)
 Overview of Hardware Versions
 ![install-003b-versions](docs/images/hwversions.png)  
 
-## 4. Screw the plate to the wall
+## 5. Screw the plate to the wall
 
 ![install-004](docs/images/install-004.jpg)  
 
-## 5. Connect to Display-Unit
+## 6. Connect to Display-Unit
 
 You can now remove the surface protection (pull green label).
 
@@ -74,7 +74,7 @@ You can now remove the surface protection (pull green label).
 
 Now you can switch Main Power on.
 
-Then you can flash this version of WThermosta - see [Flashing.md](Flashing.md)
+Then you can flash this version of WThermostat - see [Flashing.md](Flashing.md)
 
 Then you are ready for configuration - see [Configuration.md](Configuration.md)
 

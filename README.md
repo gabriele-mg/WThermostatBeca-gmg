@@ -118,7 +118,7 @@ Follow instructions here: [Flashing.md](Flashing.md)
 ## Initial configuration
 
 * The devices becomes an Access Point
-* Connect to WiFi `Thermostat-xxxxxx` with Password `12345678`
+* Connect to WiFi `WThermostat-<chipId>` with Password `12345678`
 * Open `http://192.168.4.1` or wait for Captive Portal to be opened on Android
 * Configure your WiFi Settings
 * After initial setup, the device configuration is available at `http://<device_ip>/`
@@ -128,24 +128,48 @@ See [Configuration.md](Configuration.md) for a detailed explanation of the setup
 
 ## Upgrading & Downgrading
 
-You can upgrade or downgrade over the air via the Web-GUI (`/firmware`, accepting both `.bin` and compressed `.bin.gz` images). Please double-check all settings afterwards!
+You can upgrade directly from **`1.22-fas`** (or **`1.23.beta1-fas`**) to **`2026.12.0-gmg`** over the air via `/firmware` (accepting both `.bin` and compressed `.bin.gz` images), and you can always downgrade back via **`wthermostat-minimal-2026.12.0-gmg.bin.gz`**. Please verify your settings after every flash!
 
-### Upgrading to `2026.12.0-gmg`
+| Path | Recommended Method | Settings Behavior |
+| :--- | :--- | :--- |
+| **`1.22-fas` → `2026.12.0-gmg`** | Direct `.bin.gz` OTA (or 2-step via `-minimal` without saving `/wifi`) | **All settings preserved** (auto-migrates `0x64/0xF1` → `0x66/0xF1`) |
+| **`1.22-fas` → `-minimal` → `1.22-fas`** | Abort during 2-step upgrade (without saving `/wifi` in `-minimal`) | **All original settings preserved** (`0x64/0xF1` untouched) |
+| **`1.23.beta1-fas` ↔ `2026.12.0-gmg`** | Direct `.bin.gz` or via `-minimal` (without saving `/wifi`) | **All settings preserved** (`0x66/0xF1` compatible) |
+| **`2026.12.0-gmg` → `1.22-fas`** | 2-step via `wthermostat-minimal-2026.12.0-gmg.bin.gz` | **Clean EEPROM reset** (`1.22-fas` starts SoftAP `WThermostat-<chipId>` / `12345678` at `http://192.168.4.1`) |
+| **Klaus Ahrenberg → `2026.12.0-gmg`** | Direct `.bin.gz` or 2-step via `-minimal` | Wi-Fi settings preserved; thermostat settings reset to defaults |
 
-* **From `1.22-fas` or `1.23.beta1-fas` (Direct OTA)**:
-  * Upload **`wthermostat-2026.12.0-gmg.bin.gz`** directly (a Reboot right before uploading is recommended to maximize free heap).
-  * EEPROM migrates automatically (`0x64/0xF1` → `0x66/0xF1`), preserving Wi-Fi, MQTT, NTP/TZ, thermostat model, floor sensor, `switchBackToAuto`, deadzone, weekday offset and log levels.
-* **Two-step OTA via `wthermostat-minimal` (if you get `"Not Enough Space"`)**:
-  * Upload **`wthermostat-minimal-2026.12.0-gmg.bin.gz`** first, then upload **`wthermostat-2026.12.0-gmg.bin.gz`**.
-  * Do not save `/wifi` inside `-minimal` if you want `1.22-fas` application settings migrated intact to the full firmware; if `/wifi` is saved in `-minimal` (`0x66/0xFE`), network settings are preserved and application settings start with clean defaults.
+### Upgrading from `1.22-fas` (or `1.23.beta1-fas`) to `2026.12.0-gmg`
+
+* **Option A — Direct OTA (recommended)**:
+  1. Open `http://<device_ip>/` and click **Reboot** to maximize free heap before uploading.
+  2. Open `http://<device_ip>/firmware` and upload **`wthermostat-2026.12.0-gmg.bin.gz`** (`313 KB` — natively supported by `1.22-fas`, leaving `> 256 KB` free OTA margin on 1 MB flash).
+  3. Wait ~15–30 seconds for the reboot. EEPROM migrates automatically (`0x64/0xF1` → `0x66/0xF1`), preserving Wi-Fi, MQTT, NTP/TZ, thermostat model, floor sensor, `switchBackToAuto`, deadzone, weekday offset and log levels.
+* **Option B — Two-step OTA via `wthermostat-minimal` (if you get `"Not Enough Space"`)**:
+  1. Reboot the device, open `http://<device_ip>/firmware`, and upload **`wthermostat-minimal-2026.12.0-gmg.bin.gz`** (`255 KB`).
+  2. Wait for reboot, then open `http://<device_ip>/firmware` (**do NOT save `/wifi` while on `-minimal`** if you want `1.22-fas` application settings migrated intact; saving `/wifi` in `-minimal` sets flag `0x66/0xFE`, preserving network settings while starting application settings with clean defaults).
+  3. Upload **`wthermostat-2026.12.0-gmg.bin.gz`**. *(Note: if you abort while still on `-minimal` without having saved `/wifi` and flash `wthermostat-1.22-fas.bin.gz` back, 100% of original `1.22-fas` settings remain intact.)*
 * **From Klaus Ahrenberg's version**:
   * Only WLAN settings are kept; use `wthermostat-minimal-2026.12.0-gmg.bin.gz` as interim firmware if you encounter `"Not Enough Space"`.
 
-### Downgrading (via `wthermostat-minimal`)
+### Downgrading Procedure (via `wthermostat-minimal`)
 
-* Flash **`wthermostat-minimal-2026.12.0-gmg.bin.gz`** first (forces AP fallback active if Wi-Fi cannot connect, AP SSID `WThermostat-<chipId>`, password `12345678`, `http://192.168.4.1`), then upload the target `.bin.gz` firmware via `/firmware`.
-* **Downgrading to `1.23.beta1-fas`**: preserves network and thermostat configuration (`0x66/0xF1` layout is compatible) if you do not modify `/wifi` while on `-minimal`.
-* **Downgrading to `< 1.23` (e.g. `1.22-fas`)**: all settings are reset (EEPROM layout incompatibility with `0x64/0xF1`); on first boot `1.22-fas` initializes clean `0x64/0xF1` defaults and starts its configuration SoftAP (`WThermostat-<chipId>`, password `12345678`, `http://192.168.4.1`). If you abort an upgrade from `1.22-fas` while still on `-minimal` (without saving `/wifi`), flashing `1.22-fas` back preserves 100% of original settings.
+Because `wthermostat-2026.12.0-gmg.bin` (`450 KB`) uses more flash than `wthermostat-minimal`, always step through `wthermostat-minimal` when downgrading so you have `~659 KB` of free OTA space and built-in anti-brick AP protection:
+
+1. **Download both binaries**:
+   * **`wthermostat-minimal-2026.12.0-gmg.bin.gz`** from this fork's [Releases](https://github.com/gabriele-mg/WThermostatBeca/releases).
+   * Your target firmware (e.g., **`wthermostat-1.22-fas.bin.gz`** or **`wthermostat-1.23.beta1-fas.bin.gz`**) from [fashberg/WThermostatBeca/releases](https://github.com/fashberg/WThermostatBeca/releases).
+2. **Reboot first**: Open `http://<device_ip>/` and click **Reboot** to maximize free RAM.
+3. **Flash `minimal`**: Open `http://<device_ip>/firmware`, select **`wthermostat-minimal-2026.12.0-gmg.bin.gz`**, upload it, and wait ~15–30 seconds for reboot into `2026.12.0-gmg-minimal`.
+4. **Reconnect to `/firmware` (do NOT touch `/wifi`)**:
+   * Reopen `http://<device_ip>/firmware`.
+   * *Anti-brick SoftAP fallback*: `-minimal` forces AP fallback always enabled; if Wi-Fi fails after 10 attempts, connect to **`WThermostat-<chipId>`** (password **`12345678`**) and open **`http://192.168.4.1/firmware`**.
+   * *Important*: Do **not** save `/wifi` in `-minimal` if you want `1.23.beta1-fas` settings preserved (saving `/wifi` in `-minimal` writes isolated flag `0x66/0xFE`, keeping network settings safe while resetting application settings cleanly).
+5. **Flash target firmware**: Upload **`wthermostat-1.22-fas.bin.gz`** (or **`wthermostat-1.23.beta1-fas.bin.gz`**) via `/firmware` and wait for reboot.
+6. **After reboot**:
+   * **On `1.22-fas`**: because `2026.12.0-gmg` uses the `1.23` EEPROM layout (`0x66/0xF1` with static IP fields), `1.22-fas` (`0x64/0xF1`) safely resets EEPROM to clean defaults (no crash or corruption) and starts SoftAP **`WThermostat-<chipId>`** (password **`12345678`**). Connect to it, open **`http://192.168.4.1`**, and re-enter your Wi-Fi, MQTT, thermostat model, and clock settings (see [Configuration.md](Configuration.md)).
+   * **On `1.23.beta1-fas`**: EEPROM (`0x66/0xF1`) is directly compatible — the device reconnects with all network, MQTT, thermostat, and clock settings preserved.
+
+For 1 MB flash OTA size budgets and serial recovery details, see [Flashing.md](Flashing.md#option-4-ota-upgrade-from-122-fas--downgrade-via-wthermostat-minimal).
 
 ## Screenshots
 
@@ -533,7 +557,7 @@ The Hardware itself has two Microcontrollers:
   * There is a serial connection between MCU and ESP. Via this connection we can control the MCU
   * Only the WiFi-Versions of thermostats have the ESP-Module.
 
-Both devices are communication using a binary serial protocol, called "MCU protocol". See [Tuya Cloud Universal Serial Port Access Protocol_Tuya Smart_Docs.pdf](./docs/Tuya%20Cloud%20Universal%20Serial%20Port%20Access%20Protocol_Tuya%20Smart_Docs.pdf")
+Both devices are communication using a binary serial protocol, called "MCU protocol". See [Tuya Cloud Universal Serial Port Access Protocol_Tuya Smart_Docs.pdf](./docs/Tuya%20Cloud%20Universal%20Serial%20Port%20Access%20Protocol_Tuya%20Smart_Docs.pdf)
 
 Because ESP8266 runs with 3.3 Volt and Sonix MCU runs with 5.0 Volt the Serial-TTL-Level gets shifted with transistors.
 
@@ -554,7 +578,7 @@ For building from sources and coding i suggest VS Code and PlatformIO. You can a
 
 ### Visual Studio Code: Install and Prepare to build
 
-* Install [Visual Studio Code](]https://code.visualstudio.com/) and [PlatformIO](https://platformio.org/).
+* Install [Visual Studio Code](https://code.visualstudio.com/) and [PlatformIO](https://platformio.org/).
 * Type:
 
 ```sh
