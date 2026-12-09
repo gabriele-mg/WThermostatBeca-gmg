@@ -1,7 +1,6 @@
 # Configuration of Thermostat
 
-This document describes the first configuration steps after flashing of firmware. The firmware supports MQTT messaging and
-Mozilla Webthings. Both can be running parallel.
+This document describes the first configuration steps after flashing of firmware, including WiFi, Static IP, MQTT, Home Assistant Autodiscovery, thermostat settings, and clock configuration.
 
 Steps are in general:
 
@@ -28,7 +27,7 @@ Steps are in general:
 * Optionally configure static network parameters ('IP Address', 'Netmask', 'Gateway', 'DNS1', 'DNS2') or leave them empty to use DHCP
 * If you don't want to use MQTT, press 'Save Configuration' and wait for reboot of device.
 
-![homeassistant](docs/images/Setup_Network.png)  
+![Network Configuration](docs/images/Setup_Network.png)  
 
 ## 3. Configure MQTT (optional) and HASS Autodiscovery
 
@@ -71,7 +70,7 @@ Steps are in general:
 * Choose **workday and weekend** start in your region
 * Press 'Save Configuration' and wait for reboot of device.
 
-![homeassistant](docs/images/Setup_Thermostat.png)  
+![Thermostat Configuration](docs/images/Setup_Thermostat.png)  
 
 ### External Temperature Sensor
 
@@ -110,6 +109,8 @@ In settings menu of MCU (option 4) you can switch between internal (IN), externa
   | Europe/London | 99 |  0,3,0,2,60 | 0,10,0,3,0 | DST from last Sunday in March at 2 o'clock with 1h Offset from UTC and ends at last sunday in October at 3 o clock with no offset during standard time
   | America/New_York | 99 | 2,3,0,2,-240 | 1,11,0,2,-300 | DST from 2nd Sunday in March at 2 o'clock with -4h Offset from UTC and ends at first sunday in November at 3 o clock with -5h offset during standard time
   | Australia/Sydney | 99 | 1,10,1,2,660 | 1,4,1,3,600 | DST from first Sunday in October at 2 o'clock with 11h Offset from UTC and ends at first sunday in April at 3 o clock with 10h offset during standard time
+
+![Clock Configuration](docs/images/Setup_Clock.png)
 
 ## 7. Troubleshooting
 

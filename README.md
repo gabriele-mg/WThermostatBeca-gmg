@@ -28,7 +28,7 @@ The firmware has been tested or reported to work with following devices:
 * BAC-1000-ALW WiFi Thermostat for Conditioning (heating, cooling, ventilation)
   * also known as BAC-002-ALW
 
-![homeassistant](docs/images/bac-002-wifi.jpg)
+![Beca WiFi Thermostat](docs/images/bac-002-wifi.jpg)
 
 ## Features
 
@@ -173,27 +173,51 @@ For 1 MB flash OTA size budgets and serial recovery details, see [Flashing.md](F
 
 ## Screenshots
 
-Main Screen:
+Main Screen (`2026.12.0-gmg`):
 
-![setup_main](docs/images/Setup_Main.png)  
+![Main Menu](docs/images/Setup_Main.png)  
 
-Network Screen:
+Network, Static IP & MQTT Screen:
 
-![setup_network](docs/images/Setup_Network.png)  
+![Network Configuration](docs/images/Setup_Network.png)  
+
+Thermostat Configuration Screen:
+
+![Thermostat Configuration](docs/images/Setup_Thermostat.png)  
+
+Clock & Daylight-Saving Screen:
+
+![Clock Configuration](docs/images/Setup_Clock.png)  
 
 Schedule Screen:
 
-![setup_schedules](docs/images/Setup_Schedules.png)  
+![Schedule Configuration](docs/images/Setup_Schedules.png)  
 
-Live WebLog Screen:
+Logging Configuration & Live WebLog Screens:
 
-![weblog_screen](docs/images/weblog.png)  
+![Logging Configuration](docs/images/Setup_Logging.png)  
+
+![Live WebLog](docs/images/weblog.png)  
+
+Device Info Screen:
+
+![Device Info](docs/images/Setup_Info.png)  
+
+Firmware Update Screens (Full & Minimal):
+
+![Firmware Update Full](docs/images/Setup_Firmware.png)  
+
+![Minimal Main Menu](docs/images/Setup_Minimal_Main.png)  
+
+![Minimal Firmware Update](docs/images/Setup_Minimal_Firmware.png)  
 
 ## Integration in Home Assistant
 
-![homeassistant](docs/images/homeassistant.png)
-![homeassistant](docs/images/hass_detail.png)
-![hass_discovery](docs/images/hass_discovery.png)
+*(Note: the Home Assistant images below are temporary placeholders to be replaced with real screenshots after physical device testing.)*
+
+![Home Assistant Climate Card](docs/images/homeassistant.png)
+![Home Assistant Detail View](docs/images/hass_detail.png)
+![Home Assistant MQTT Autodiscovery](docs/images/hass_discovery.png)
 
 ### Controlling BAC in HomeAssistant
 
@@ -201,7 +225,7 @@ Live WebLog Screen:
 * Use Preset to switch between 'None' (manual), 'Scheduler' and 'eco'
 * Changing temp disables scheduler and switches to preset 'None'
 
-![homeassistant](docs/images/hass-bac.png)
+![Home Assistant BAC-002 Card](docs/images/hass-bac.png)
 
 ### HASS Autodiscovery
 
@@ -377,17 +401,6 @@ climate:
 
 See <https://www.home-assistant.io/integrations/climate.mqtt/> for more information.
 
-## Integration in WebThings
-
-Since version 0.96 this firmware supports Mozilla WebThings directly. With webthings you can control the thermostat via the Gateway - inside and also outside of your home network. No clunky VPN, dynDNS solutions needed to access your home devices. I recommend to run the gateway in parallel to an MQTT server and for example Node-Red. Via MQTT you can control the thermostat completely and logic can be done by Node-Red. WebThings is used for outside control of main parameters.  
-Add the device to the gateway via '+' icon. After that you have the new nice and shiny icon in the dashboard:  
-![webthing_icon](docs/images/Webthing_Icon.png)  
-The icon shows the actual temperature and heating state.
-
-There is also a detailed view available:
-
-![webthing](docs/images/Webthing_Complete.png)  
-
 ## Device-Functions
 
 ### JSON structures
@@ -403,8 +416,6 @@ The software provides different messages:
 
 **MQTT:** State report is provided every 5 minutes, at change of a parameter or at request via message with empty payload to `<your_topic>/cmnd/things/thermostat/properties` , reports are sent to `<your_topic>/stat/things/thermostat/properties`.
 The state report is sent with MQTT-retain-flag enabled.
-
-**WebThings:** State report can be requested by: `http://<device_ip>/things/thermostat/properties`  
 
 ```json
 {
@@ -430,9 +441,7 @@ The state report is sent with MQTT-retain-flag enabled.
 
 #### 2. Schedules
 
-**MQTT:** Request actual schedules via message with empty payload to `<your_topic>/cmnd/things/thermostat/schedules`, answers are reported to to `<your_topic>/stat/things/thermostat/schedules`
-
-**WebThings:** State report can be requested by: `http://<device_ip>/things/thermostat/schedules`
+**MQTT:** Request actual schedules via message with empty payload to `<your_topic>/cmnd/things/thermostat/schedules`, answers are reported to `<your_topic>/stat/things/thermostat/schedules`
 
 ```json
 {
@@ -454,9 +463,7 @@ The state report is sent with MQTT-retain-flag enabled.
 
 #### 3. Device Report
 
-**MQTT:** At start of device to let you know the topics and ip to `devices/thermostat`  
-
-**WebThings:** n.a.
+**MQTT:** At start of device to let you know the topics and ip to `devices/thermostat`
 
 ```json
 {
@@ -477,7 +484,6 @@ If logging is enabled (webgui/mqtt) you will see messages like:
 
 #### 5. Last Will & Testament
 
-**WebThings:** n.a.
 **MQTT:** The retained message at topic '<your_topic>/tele/LWT' is set to the value "Online" if the devices comes up and your MQTT-Broker is requested to set to "Offline" as last will when device goes down.
 
 ### Modifying parameters via MQTT
