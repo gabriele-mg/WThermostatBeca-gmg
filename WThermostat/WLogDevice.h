@@ -121,7 +121,7 @@ public:
 
 		this->logLevelWebByte = network->getSettings()->setByte(PROP_LOGLEVELWEBBYTE,
 			(network->getSettingsOld() && network->getSettingsOld()->existsSetting(PROP_LOGLEVELWEBBYTE) ? network->getSettingsOld()->getByte(PROP_LOGLEVELWEBBYTE) : LOG_LEVEL_TRACE));
-		setlogLevelWebByte(LOG_LEVEL_TRACE);
+		setlogLevelWebByte(constrain(getlogLevelWebByte(), LOG_LEVEL_SILENT, LOG_LEVEL_VERBOSE));
 		this->logLevel = new WProperty(PROP_LOGLEVEL, TITL_LOGLEVEL, STRING, 8);
 		this->logLevel->setAtType(PROP_LOGLEVEL);
 		this->logLevel->addEnumString(LOG_MODE_SILENT);
@@ -133,7 +133,7 @@ public:
 		this->logLevel->addEnumString(LOG_MODE_VERBOSE);
 		this->logLevel->setVisibility(MQTT);
 		this->addProperty(logLevel);
-		this->logLevelWeb = new WProperty(PROP_LOGLEVEL, TITL_LOGLEVEL, STRING, 8);
+		this->logLevelWeb = new WProperty(PROP_LOGLEVELWEB, PROP_LOGLEVELWEB, STRING, 8);
 		this->logLevelWeb->setAtType(PROP_LOGLEVELWEB);
 		this->logLevelWeb->addEnumString(LOG_MODE_SILENT);
 		this->logLevelWeb->addEnumString(LOG_MODE_FATAL);
@@ -316,7 +316,6 @@ public:
 			if (info->final && info->index == 0 && info->len == len){
 				if (info->opcode == WS_TEXT){
 					//client->text("I got your text message\n");
-					data[len] = 0;
 					//os_printf("%s\n", (char*)data);
 				} else {
 					//client->binary("I got your binary message\n");

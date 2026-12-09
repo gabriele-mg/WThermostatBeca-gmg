@@ -34,7 +34,11 @@
 #define SERIALSPEED 9600
 #endif
 
+#ifdef MINIMAL
+const byte FLAG_OPTIONS_APPLICATION = 0xFE;
+#else
 const byte FLAG_OPTIONS_APPLICATION = 0xF1;
+#endif
 
 WNetwork *network;
 #ifndef MINIMAL
@@ -55,7 +59,10 @@ void setup() {
             becaDevice->reportNetworkToMcu(mcuNetworkMode::MCU_NETWORKMODE_SMARTCONFIG);
         } else if (network->isStation()){
             if (network->isWifiConnected()) {
-                becaDevice->reportNetworkToMcu(mcuNetworkMode::MCU_NETWORKMODE_CONNECTEDCLOUD);
+                becaDevice->reportNetworkToMcu(
+                    (network->isSupportingMqtt() && !network->isMqttConnected())
+                        ? mcuNetworkMode::MCU_NETWORKMODE_CONNECTED
+                        : mcuNetworkMode::MCU_NETWORKMODE_CONNECTEDCLOUD);
                 if (network->isMqttConnected()) {
                     becaDevice->queryAllDPs();
                 }
@@ -113,7 +120,7 @@ void setup() {
     network->addDevice(logDevice);
     network->log()->trace(F("Loading LogDevice Done (%d)"), ESP.getMaxFreeBlockSize());
 
-    if (network->getSettings()->settingsNeedsUpdate()){
+    if (!network->getSettings()->getSettingsNetworkIsCurrent() || !network->getSettings()->getSettingsApplicationIsCurrent()){
         network->deleteSettingsOld();
         network->log()->trace(F("Writing Config (%d)"), ESP.getMaxFreeBlockSize());
         #ifndef DEBUG
@@ -127,6 +134,8 @@ void setup() {
         // https://www.home-assistant.io/integrations/climate.mqtt/
         return becaDevice->sendMqttHassAutodiscover(removeDiscovery);
     });
+#else
+    network->deleteSettingsOld();
 #endif
     network->log()->trace(F("Starting Webserver (%d)"), ESP.getMaxFreeBlockSize());
     network->startWebServer();
@@ -140,5 +149,5 @@ void setup() {
 
 void loop() {
     network->loop(millis());
-    delay(50);
+    delay(5);
 }

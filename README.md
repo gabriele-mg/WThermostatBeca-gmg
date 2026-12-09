@@ -1,12 +1,14 @@
-# WThermostat - FAS-Fork
+# WThermostatBeca - GMG Fork
 
-[![GitHub version](https://img.shields.io/github/release/fashberg/WThermostatBeca.svg)](https://github.com/fashberg/WThermostatBeca/releases/latest)
-[![GitHub release (latest by date including pre-releases)](https://img.shields.io/github/v/release/fashberg/WThermostatBeca?include_prereleases&label=beta)](https://github.com/fashberg/WThermostatBeca/releases)
-[![GitHub download](https://img.shields.io/github/downloads/fashberg/WThermostatBeca/total.svg)](https://github.com/fashberg/WThermostatBeca/releases/latest)
-[![Gitpod ready-to-code](https://img.shields.io/badge/Gitpod-ready--to--code-blue?logo=gitpod)](https://gitpod.io/#https://github.com/fashberg/WThermostatBeca)
-[![Github Actions](https://img.shields.io/github/workflow/status/fashberg/WThermostatBeca/Build)](https://github.com/fashberg/WThermostatBeca/actions)
+[![GitHub version](https://img.shields.io/github/release/gabriele-mg/WThermostatBeca.svg)](https://github.com/gabriele-mg/WThermostatBeca/releases/latest)
+[![GitHub release (latest by date including pre-releases)](https://img.shields.io/github/v/release/gabriele-mg/WThermostatBeca?include_prereleases&label=beta)](https://github.com/gabriele-mg/WThermostatBeca/releases)
+[![GitHub download](https://img.shields.io/github/downloads/gabriele-mg/WThermostatBeca/total.svg)](https://github.com/gabriele-mg/WThermostatBeca/releases/latest)
+[![Gitpod ready-to-code](https://img.shields.io/badge/Gitpod-ready--to--code-blue?logo=gitpod)](https://gitpod.io/#https://github.com/gabriele-mg/WThermostatBeca)
+[![GitHub Actions](https://img.shields.io/github/actions/workflow/status/gabriele-mg/WThermostatBeca/build.yml?branch=master)](https://github.com/gabriele-mg/WThermostatBeca/actions)
 
-Fork of <https://github.com/klausahrenberg/WThermostatBeca> with some new features.
+Based on the work of **Folke Ashberg** (<https://github.com/fashberg/WThermostatBeca>) and **Klaus Ahrenberg** (<https://github.com/klausahrenberg/WThermostatBeca>).
+
+Current firmware version: **`2026.12.0-gmg`** (CalVer + `-gmg` fork suffix — see [Changes.md](Changes.md) for the full changelog).
 
 Replaces original Tuya firmware on Beca/Moes/Qiumi thermostat with ESP8266 WiFi module.
 
@@ -32,33 +34,37 @@ The firmware has been tested or reported to work with following devices:
 
 * No Cloud dependencies!
 * Enables thermostat to communicate via MQTT and/or Mozilla WebThings
-* Autodiscovery for WebThings via mDNS
-* Configuration of connection, device parameters and schedules via web interface
-* Provides NTP, time zone handling and Daylight-Saving-Calculation to set the clock of thermostat
-* Provides Fallback to Access Point mode if requested using panel-buttons
+* Autodiscovery for WebThings via mDNS and for Home Assistant via MQTT
+* Configuration of connection (DHCP or static IP), device parameters and schedules via web interface
+* Captive Portal support for initial setup and cleartext password toggle on request
+* Provides Fallback to Access Point mode if WiFi fails or if requested using panel-buttons
+* Provides NTP, timezone handling, Daylight-Saving calculation and 1-sec LCD clock workaround
 * Reading and setting of all parameters via MQTT
 * Reading and setting of main parameters via WebThings
-* Only BHT-002-GxLW: actualFloorTemperature (external temperature sensor)
-* Only BAC-002-ALW: fanSpeed:auto|low|medium|high; systemMode:cooling|heating|ventilation
-* Reading and setting of time schedules via MQTT
-* Reading and setting of Schedules via Web-GUI
-* Automatic switching back to temperature-scheduling from manual mode next schedule interval (optional)
-* **FAS-Fork enhancements**
-  * RelayStateCalculation - shows current state of heating/cooling - without soldering _(fas)_
-  * Autodiscovery for Home Assistant via MQTT _(fas)_
-  * Logging to MQTT _(fas)_
-  * Logging to WebBrowser using Websockets _(fas)_
-  * Captive Portal support for setup _(fas)_
-  * show password in cleartext for setup _(fas)_
-  * TimeBug Workaround (precicion fixed to 1 sec) _(fas)_
-  * All State Information at status page _(fas)_
-  * GitPod-Support _(fas)_
-  * PlatformIO Direct OTA-Upload to device _(fas)_
-  * Eco-Mode fixed to 20 degrees _(fas)_
-  * RSSI Information (Info-Page, MQTT and Home-Assistant Support) _(fas)_
-  * More detailed Documentation _(fas)_
-
-_(fas)_: Only available in -fas version
+* Only BHT-002-GxLW: `actualFloorTemperature` (external temperature sensor)
+* Only BAC-002-ALW: `fanSpeed` (`auto|low|medium|high`); `systemMode` (`cooling|heating|ventilation`)
+* Reading and setting of time schedules via MQTT and Web-GUI
+* Automatic switching back to temperature-scheduling from manual mode at next schedule interval (optional, configurable via Web-GUI or MQTT)
+* RelayStateCalculation — shows current state of heating/cooling without soldering
+* Eco-Mode fixed to 20°C
+* Diagnostics & logging: full status/info page, WiFi RSSI and device IP sensors (Info-Page, MQTT, Home Assistant), MQTT logging, and live WebSocket WebLog
+* Interim `-minimal` firmware for OTA upgrades/downgrades and PlatformIO direct OTA upload (`pio/espupload.py`)
+* GitPod cloud development support
+* **GMG Fork (`2026.12.0-gmg`) enhancements & fixes**
+  * **Home Assistant 2024–2026 MQTT Autodiscovery**:
+    * Updated discovery payloads using `def_ent_id` (replacing deprecated/removed `object_id`), `"name": null` on `climate`, distinct hardware `dev.mdl` (`BHT-002-GxLW` / `BAC-002-ALW`), numeric `min_temp` / `max_temp` / `temp_step` (`0.5` or `1.0` matching device step), explicit `temp_unit: "C"`, `fan_modes` + `None` normalization for `BAC-002-ALW`
+    * Availability LWT (`~/tele/LWT`) added to all sensors and switches, plus `stat_cla: "measurement"` on temperature/RSSI sensors and `ent_cat: "diagnostic"` on RSSI/IP
+    * Added two HA `config` switch entities (`Child Lock` for `locked` and `Switch Back to Auto` for `switchBackToAuto`, fixing EEPROM `becaBits1` persistence when toggled over MQTT/API)
+    * Proper retained cleanup (`""`) for `_floorsensor` when disabled or on `BAC-002`, full 7-topic cleanup on `removeDiscovery`, and manual MQTT trigger `<your_topic>/cmnd/things/thermostat/hassdiscovery`
+  * **Tuya MCU protocol, clock, logging & UI bugfixes**:
+    * Hardened serial UART parser (1024-byte bounds checks, `0x55 0x55 0xAA` preamble resync, 250 ms inter-byte timeout, checksum resynchronization) and fixed-buffer validation on `commandHexStrToSerial()` and MCU Product ID
+    * Eliminated MCU command echo/loopback via `internalStateUpdate` suppression, added timeout/retry (`3000 ms` / `1500 ms`) to `mcuInitialize()`, and preserved MCU manual setpoint pre-NTP in `AUTO` mode
+    * Preserved 1-byte device protocol for `0.5°C` / `1.0°C` step on `DP 0x02`/`0x03`/`0x66` with `lround()` + `constrain(0, 255)` rounding guard on TX
+    * Fixed `mode="off"` on `BHT-002` (preserves `schedulesMode`), switching from `AUTO` to `MANUAL` on `targetTemperature` change, `BAC-002`/`BHT-002` relay simulation & initial `state`/`action`, Sunday `00:30` schedule rollover underflow, and `schedules[54]` signed bounds checks
+    * Fixed `WClock` leap-year calculation (`BreakTime`), `parseTimeZone` memory leak/null safety and `lastRun` throttling; fixed `WLogDevice` `logLevelWebByte` persistence and distinct `logLevelWeb` property ID; fixed `/thermostat` config page `deadzoneTemp` value and `GPIO 4` label; distinguished `MCU_NETWORKMODE_CONNECTED` vs `CONNECTEDCLOUD`
+  * **Reliable OTA & `wthermostat-minimal` improvements**:
+    * Isolated `FLAG_OPTIONS_APPLICATION = 0xFE` for `-DMINIMAL` so saving `/wifi` during interim/downgrade boots cannot corrupt application EEPROM offsets on subsequent full flashes
+    * Updated `settingsNeedsUpdate()` check to avoid needless EEPROM rewrites on every reboot, freed `settingsOld` heap in `-minimal`, cleaned `platformio.ini` `lib_deps` for `wthermostat-minimal`, and verified 1 MB `.bin.gz` direct OTA + two-step upgrade & downgrade flows
 
 ## Hardware-Versions
 
@@ -92,7 +98,7 @@ Here a description of how to install the hardware - indepentdent from Open Sourc
 
 ## Download binaries
 
-Pre-built binaries can be downloaded at [releases-page](https://github.com/fashberg/WThermostatBeca/releases).
+Pre-built binaries can be downloaded from the [releases page](https://github.com/gabriele-mg/WThermostatBeca/releases). See [Changes.md](Changes.md) for version history (historical upstream `fashberg` releases are archived at <https://github.com/fashberg/WThermostatBeca/releases>).
 
 ## Software Installation
 
@@ -120,19 +126,26 @@ Follow instructions here: [Flashing.md](Flashing.md)
 
 See [Configuration.md](Configuration.md) for a detailed explanation of the setup.
 
-## Upgrading
+## Upgrading & Downgrading
 
-You can Upgrade over the Air from other versions of WThermostatBeca on the Web-GUI.
-Please check all settings after Upgrade!
+You can upgrade or downgrade over the air via the Web-GUI (`/firmware`, accepting both `.bin` and compressed `.bin.gz` images). Please double-check all settings afterwards!
 
-If you upgrade from Klaus-Ahrenberg's version, please note:
+### Upgrading to `2026.12.0-gmg`
 
-* Only WLAN settings are kept
-* If you get "Not Enough Space" you can use WThermostat_1.xx-fas-minial.bin as interim version.
-  * WLAN settings are kept
-  * no MQTT, no Beca-control, no Clock in -minimal
-  * Then Upgrade to normal version
-  * Not necessary when upgrading from fas to fas versions
+* **From `1.22-fas` or `1.23.beta1-fas` (Direct OTA)**:
+  * Upload **`wthermostat-2026.12.0-gmg.bin.gz`** directly (a Reboot right before uploading is recommended to maximize free heap).
+  * EEPROM migrates automatically (`0x64/0xF1` → `0x66/0xF1`), preserving Wi-Fi, MQTT, NTP/TZ, thermostat model, floor sensor, `switchBackToAuto`, deadzone, weekday offset and log levels.
+* **Two-step OTA via `wthermostat-minimal` (if you get `"Not Enough Space"`)**:
+  * Upload **`wthermostat-minimal-2026.12.0-gmg.bin.gz`** first, then upload **`wthermostat-2026.12.0-gmg.bin.gz`**.
+  * Do not save `/wifi` inside `-minimal` if you want `1.22-fas` application settings migrated intact to the full firmware; if `/wifi` is saved in `-minimal` (`0x66/0xFE`), network settings are preserved and application settings start with clean defaults.
+* **From Klaus Ahrenberg's version**:
+  * Only WLAN settings are kept; use `wthermostat-minimal-2026.12.0-gmg.bin.gz` as interim firmware if you encounter `"Not Enough Space"`.
+
+### Downgrading (via `wthermostat-minimal`)
+
+* Flash **`wthermostat-minimal-2026.12.0-gmg.bin.gz`** first (forces AP fallback active if Wi-Fi cannot connect, AP SSID `WThermostat-<chipId>`, password `12345678`, `http://192.168.4.1`), then upload the target `.bin.gz` firmware via `/firmware`.
+* **Downgrading to `1.23.beta1-fas`**: preserves network and thermostat configuration (`0x66/0xF1` layout is compatible) if you do not modify `/wifi` while on `-minimal`.
+* **Downgrading to `< 1.23` (e.g. `1.22-fas`)**: all settings are reset (EEPROM layout incompatibility with `0x64/0xF1`); on first boot `1.22-fas` initializes clean `0x64/0xF1` defaults and starts its configuration SoftAP (`WThermostat-<chipId>`, password `12345678`, `http://192.168.4.1`). If you abort an upgrade from `1.22-fas` while still on `-minimal` (without saving `/wifi`), flashing `1.22-fas` back preserves 100% of original settings.
 
 ## Screenshots
 
@@ -168,7 +181,17 @@ Live WebLog Screen:
 
 ### HASS Autodiscovery
 
-WThermostatBeca supports optional HASS-Autodiscovery since Version 1.08-fas.
+WThermostatBeca supports optional Home Assistant MQTT Discovery (originally introduced in `1.08-fas`, updated in `2026.12.0-gmg` for HA 2024–2026). When enabled in Wi-Fi/Network settings, up to **7 entities** are registered under your device:
+1. `climate` (BHT-002 Heat/Auto/Off or BAC-002 Heat/Cool/Fan Only/Off)
+2. `sensor` — Temperature
+3. `sensor` — Floor Temperature (published when Floor Sensor is enabled on BHT-002; retained topic cleared otherwise)
+4. `sensor` — WiFi RSSI (`diagnostic`)
+5. `sensor` — IP Address (`diagnostic`)
+6. `switch` — Child Lock (`config`, controls `locked`)
+7. `switch` — Switch Back to Auto (`config`, controls `switchBackToAuto`)
+
+You can re-publish Home Assistant autodiscovery payloads on demand without rebooting by publishing to `<your_topic>/cmnd/things/thermostat/hassdiscovery`.
+
 You must enable it at Thermostat (settings network) and of course it must be enabled in your HASS configuration.yaml file:
 
 ```yaml
@@ -480,6 +503,12 @@ mosquitto_pub -h mqtt -t home/test/cmnd/things/logging/properties/logLevel -m "t
 # show logs
 mosquitto_sub -h mqtt -v -t "home/test/tele/log/#"
 
+# trigger Home Assistant MQTT autodiscovery immediately
+mosquitto_pub -h mqtt -t "home/test/cmnd/things/thermostat/hassdiscovery" -n
+
+# toggle switchBackToAuto via MQTT (persists in EEPROM)
+mosquitto_pub -h mqtt -t "home/test/cmnd/things/thermostat/properties/switchBackToAuto" -m "true"
+
 # send MCU command by MQTT
 mosquitto_pub -t "home/test/cmnd/things/thermostat/mcucommand" -m "55 aa 00 1c 00 08 01 14 09 0c 10 30 0f 06"
 
@@ -529,7 +558,7 @@ For building from sources and coding i suggest VS Code and PlatformIO. You can a
 * Type:
 
 ```sh
-git clone https://github.com/fashberg/WThermostatBeca
+git clone https://github.com/gabriele-mg/WThermostatBeca
 cd WThermostatBeca
 # download dependant library WAdapter
 git submodule init
@@ -539,7 +568,7 @@ git submodule update
 * Open the folder 'WThermostatBeca' in VS Code
 * Go to PlatformIO Alien Icon on the left
 * Open in Tree "wthermostat" and click General/Build
-  * Binary Firmware can be found in build_output/firmware/wthermostat-1.xx-fas.bin (or -debug or -minimal)
+  * Binary Firmware can be found in `build_output/firmware/wthermostat-2026.12.0-gmg.bin` (and `-minimal`, compress with `gzip -9` for `.bin.gz` OTA images)
 
 All dependant arduino-libraries (DNSServer, EEPROM (for esp8266), ESP8266HTTPClient, ESP8266mDNS, AsyncWebServer, ESP8266WiFi, Hash, NTPClient, Time.) will be downloaded automatically (defined in platform.ini) and the necessary WAdapter library from <https://github.com/fashberg/WAdapter> (git submodule).
 
@@ -563,15 +592,17 @@ You can open and compile this Project on Gitpod. You need a GitHub account, 50 h
 
 Just click
 
-[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/#https://github.com/fashberg/WThermostatBeca)
+[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/#https://github.com/gabriele-mg/WThermostatBeca)
 
 The fist build starts automatically.
-You can download the firmware by right-clicking in the Project-Explorer the file located at build_output/firmware/wthermostat-1.xx-fas.bin and then choose Download.
+You can download the firmware by right-clicking in the Project-Explorer the file located at `build_output/firmware/wthermostat-2026.12.0-gmg.bin` and then choose Download.
 
 ### Some commands
 
 * Build normal firmware:
 ``platformio run -e wthermostat``
+* Build minimal interim firmware:
+``platformio run -e wthermostat-minimal``
 * Build all firmwares:
 ``platformio run``
 * Get latest version and dependant libraries.

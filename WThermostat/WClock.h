@@ -191,7 +191,7 @@ class WClock : public WDevice {
             p->setLong(getUptime());
         });
         this->addProperty(uptime);
-        lastTry = lastNtpSync = ntpTime =  lastRun, lastDiff = 0;
+        lastTry = lastNtpSync = ntpTime = lastRun = lastDiff = 0;
 
         ntpClient = NTPClient(ntpUDP, ntpServer->c_str());
     }
@@ -254,7 +254,7 @@ class WClock : public WDevice {
         }
 
         // -------------
-        if (!notify && lastRun > now-1000) return;
+        if (!notify && lastRun != 0 && (now - lastRun < 1000)) return;
         lastRun=now;
 
         //network->log()->verbose(F("Clock: epoch: %d,timezone_diff: %d, millis: %d, nextSync: %d, lastTry: %d, lastSync: %d"),
@@ -616,7 +616,7 @@ class WClock : public WDevice {
     }
 
     String getTimeRuleToString(TimeRule tr) {
-        char buf[64];
+        char buf[80];
         size_t size = sizeof buf;
         snprintf_P(buf, size, PSTR("\"Week\":%d,\"Month\":%d,\"Day\":%d,\"Hour\":%d,\"Offset\":%d"),
                    tr.week, tr.month, tr.dow, tr.hour, tr.offset);
@@ -628,7 +628,7 @@ class WClock : public WDevice {
         int8_t tz_h = tz / 60;
         int8_t tz_m = abs(tz % 60);
         */
-        char buf[7];  //+13:30\0
+        char buf[16];  //+13:30\0
         size_t size = sizeof buf;
         if (tz_h==99){
             snprintf_P(buf, size, PSTR("DSTSTD"));
@@ -639,33 +639,32 @@ class WClock : public WDevice {
     }
 
     void parseTimeZone(const char* ts, int16_t *tz_h_param, int16_t *tz_m_param){
-        int16_t tz_h = 0;
+        int16_t tz_h = 99;
         int16_t tz_m = 0;
-        char* data = strdup(ts);
-        if (strlen(ts)) {
-            char* p = strtok(data, ":");
-
-            tz_h = strtol(p, nullptr, 10);
-            if (tz_h > 13 || tz_h < -13) {
-                tz_h = 99;
-            }
-            if (p) {
-                p = strtok(nullptr, ":");
-                if (p) {
-                    tz_m = strtol(p, nullptr, 10);
-                    if (tz_m > 59) {
-                        tz_m = 59;
-                    } else if (tz_m < 0) {
-                        tz_m = 0;
+        if (ts != nullptr && strlen(ts)) {
+            char* data = strdup(ts);
+            if (data != nullptr) {
+                char* p = strtok(data, ":");
+                if (p != nullptr) {
+                    tz_h = strtol(p, nullptr, 10);
+                    if (tz_h > 13 || tz_h < -13) {
+                        tz_h = 99;
+                    }
+                    p = strtok(nullptr, ":");
+                    if (p != nullptr) {
+                        tz_m = strtol(p, nullptr, 10);
+                        if (tz_m > 59) {
+                            tz_m = 59;
+                        } else if (tz_m < 0) {
+                            tz_m = 0;
+                        }
                     }
                 }
+                free(data);
             }
-        } else {
-            tz_h = 99;
-            tz_m = 0;
         }
-        *tz_h_param=tz_h;
-        *tz_m_param=tz_m;
+        *tz_h_param = tz_h;
+        *tz_m_param = tz_m;
         //return (tz_h * 60) + (tz_h >= 0 ? tz_m : tz_m * -1);
     }
 
@@ -695,13 +694,13 @@ class WClock : public WDevice {
         }
         tm.year = year+1970;  // year is offset from 1970
 
-        days -= LEAP_YEAR(year) ? 366 : 365;
+        days -= LEAP_YEAR(year + 1970) ? 366 : 365;
         time -= days;  // now it is days in this year, starting at 0
         tm.day_of_year = time;
 
         for (month = 0; month < 12; month++) {
             if (1 == month) {  // february
-                if (LEAP_YEAR(year)) {
+                if (LEAP_YEAR(year + 1970)) {
                     month_length = 29;
                 } else {
                     month_length = 28;

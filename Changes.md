@@ -1,5 +1,49 @@
 # Changelog
 
+## Version 2026.12.0-gmg (2026-12-09)
+
+Fork by @gabriele-mg based on `fashberg/WThermostatBeca` (`1.23.beta1-fas` / `b53a414`) and `klausahrenberg/WThermostatBeca`.
+
+### Home Assistant MQTT Autodiscovery (HA 2024–2026)
+
+* Updated `climate.mqtt` discovery templates (`MQTT_HASS_AUTODISCOVERY_CLIMATE`, `MQTT_HASS_AUTODISCOVERY_AIRCO`) for modern Home Assistant schemas:
+  * Added `def_ent_id` (`default_entity_id`) sanitized to `[a-z0-9_]` across all discovered entities (`climate`, `sensor`, `switch`), replacing deprecated/removed `object_id`
+  * Set distinct hardware model in device info (`dev.mdl`: `BHT-002-GxLW` / `BAC-002-ALW`)
+  * Fixed `min_temp`, `max_temp` and `temp_step` to unquoted JSON numbers, with `temp_step` set strictly to the device step (`0.5` or `1.0`), and added explicit `"temp_unit": "C"`
+  * Added `fan_modes: ["auto","low","medium","high"]` and `fan_mode_stat_tpl` normalization (`""`/`"none"` → `"None"`) for `BAC-002-ALW`
+* Updated sensor templates (`Temperature`, `Floor Temperature`, `WiFi RSSI`, `IP`):
+  * Added LWT availability (`avty_t`, `pl_avail`, `pl_not_avail`) to all sensors
+  * Added `stat_cla: "measurement"` on temperature/RSSI sensors and `ent_cat: "diagnostic"` on WiFi RSSI & IP sensors
+* Added `switch` discovery entities for `Child Lock` (`locked`) and `Switch Back to Auto` (`switchBackToAuto`) with `ent_cat: "config"`, boolean value templates and LWT availability
+  * Fixed `WBecaDevice::saveSettings()` to sync `BECABITS1_SWITCHBACKOFF` before `network->getSettings()->save()` so MQTT/HA changes to `switchBackToAuto` persist across reboots
+* Added retained empty-payload cleanup (`""`) for `_floorsensor` when disabled or on `BAC-002`, full 7-topic cleanup when `removeDiscovery` is true, and real `bool` delivery aggregation in `sendMqttHassAutodiscover()`
+* Added `<your_topic>/cmnd/things/thermostat/hassdiscovery` command in `handleUnknownMqttCallback()` to re-send Home Assistant autodiscovery without rebooting
+
+### Tuya MCU Protocol, Thermostat Logic & Bugfixes
+
+* **Hardened UART frame parser (`WBecaDevice.h`)**: added bounds checks on `receivedCommand[1024]`, `0x55 0x55 0xAA` preamble resynchronization, 250 ms inter-byte frame timeout, checksum recovery (`resyncReceiveBuffer()`), removal of local `commandLength` variable shadowing, `commandLength >= 1` payload guards, and fixed-size buffers in Product ID (`0x01`) and `commandHexStrToSerial()`
+* **MCU anti-loopback & initialization (`WBecaDevice.h`)**: added `internalStateUpdate` (`isSuppressingMcuTx()`) suppression on derived property updates (`mode`, `action`, `preset`, `holdState`, `targetTemperature`) to stop echo storms toward MCU; added retry timeouts (`3000 ms` / `1500 ms`) to `mcuInitialize()`; preserved MCU `DP 0x02` target temperature at boot in `AUTO` mode before NTP sync
+* **Device step temperature protocol (`WBecaDevice.h`)**: preserved 1-byte protocol encoding/decoding on `DP 0x02` (`receivedCommand[13]`), `DP 0x03` / `DP 0x66` (`int8_t(receivedCommand[13])`), and TX `{0x55, 0xAA, 0x00, 0x06, 0x00, 0x08, 0x02, 0x02, 0x00, 0x04, 0x00, 0x00, 0x00, dt}` with `lround()` + `constrain(0, 255)`
+* **Thermostat mode, relay simulation & schedules (`WBecaDevice.h`)**:
+  * Fixed `BHT-002` `mode="off"` so it turns `deviceOn` off without overwriting `schedulesMode`
+  * Fixed changing `targetTemperature` while in `AUTO` so `targetTemperatureManualMode` updates and switches MCU cleanly to manual mode; guarded unsupported `BAC-002` `mode="auto"` and `preset` changes when `off`
+  * Fixed `STATE_COOLING`/`STATE_FAN` enum registration (`BAC-002` instead of `BHT-002`), initial `state` (`STATE_OFF`), `action` computation on `fan_only` and boot deadband (`idle`)
+  * Fixed Sunday morning schedule rollover underflow `(weekDay + 6) % 7`, signed `int` bounds checking in `getSchedulesValue()`/`processSchedulesKeyValue()`, `getSchedulesValue()` scaling by `getTemperatureFactor()`, `lastScheduleNotify` `MINIMUM_INTERVAL` rate limiting, and `epochTime` argument in `sendActualTimeToBeca()`
+  * Fixed `/thermostat` config page `deadzoneTemp` field value (was hardcoded to `1`) and `"Cooling-Relay at GPIO 4"` label; accepted both `wifistation` and `wfistation` MQTT commands
+* **Clock (`WClock.h`)**: initialized `lastRun = 0` in constructor, wrap-safe millis throttling, fixed `LEAP_YEAR(year + 1970)` in `BreakTime()`, fixed memory leak & null-pointer handling in `parseTimeZone()`, and widened `snprintf_P` formatting buffers
+* **Logging (`WLogDevice.h`)**: stopped overwriting `logLevelWebByte` to `LOG_LEVEL_TRACE` on every boot, gave `logLevelWeb` its own property ID `PROP_LOGLEVELWEB`, and removed out-of-bounds write `data[len] = 0` in WebSocket handler
+* **Main loop & MCU network state (`WThermostat.cpp`)**: reported `MCU_NETWORKMODE_CONNECTED` vs `MCU_NETWORKMODE_CONNECTEDCLOUD` accurately when MQTT is disabled or disconnected; reduced `loop()` `delay(50)` to `delay(5)` for faster serial responsiveness
+
+### OTA Upgrade, `wthermostat-minimal` & Downgrade Support
+
+* Set `appversion = 2026.12.0-gmg` in `platformio.ini` (resulting in `2026.12.0-gmg` and `2026.12.0-gmg-minimal`)
+* Assigned dedicated `FLAG_OPTIONS_APPLICATION = 0xFE` when compiled with `-DMINIMAL`, preventing `-minimal` from overwriting `0xF1` if `/wifi` is saved during an interim upgrade or downgrade
+* Updated `settingsNeedsUpdate()` guard in `WThermostat.cpp` to check `!getSettingsNetworkIsCurrent() || !getSettingsApplicationIsCurrent()`, avoiding unnecessary EEPROM writes on reboot; called `network->deleteSettingsOld()` under `-DMINIMAL` to free heap before OTA upload
+* Updated `[env:wthermostat-minimal]` `lib_deps` in `platformio.ini` (removed unused `Time` and `NTPClient`)
+* Verified 1 MB flash sizes and OTA budgets:
+  * `wthermostat-2026.12.0-gmg`: `449,552 B` `.bin` / `313,194 B` `.bin.gz` (RAM `41.6%`, Flash `43.5%`) — supports direct `.bin.gz` OTA from `1.22-fas` as well as two-step via `-minimal`
+  * `wthermostat-minimal-2026.12.0-gmg`: `356,672 B` `.bin` / `254,600 B` `.bin.gz` (RAM `38.2%`, Flash `34.4%`) — verified transparent downgrade to `1.23.beta1-fas` and safe SoftAP-reset downgrade to `1.22-fas`
+
 ## Version 1.23-fas
 
 * Support for static IP-Addresses - thanks to @N-b-dy
