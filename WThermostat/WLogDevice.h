@@ -35,8 +35,21 @@ const char* LOG_MODE_VERBOSE PROGMEM = "verbose";
 const char* URI_WSLOG PROGMEM = "/wslog";
 
 const static char HTTP_WEBLOG[]         PROGMEM = R"=====(
-	<textarea readonly id="t1" cols="340" rows="25" wrap="off" name="t1" style="resize:vertical;width:98%;height:318px;padding:5px;overflow:auto;background:#1f1f1f;color:#65c115"></textarea><br>
-	Hints: Change LogLevel <a href="/logging" target="_l">here</a> and reinitialize Thermostat <a href="/thermostat_reinit" target="_l">there</a>. Use LogLevel Verbose to see all MCU communication.
+	<div class="weblog-wrap">
+		<div class="weblog-bar">
+			<span id="ws-status" class="pill warn"><span class="dot"></span>Connecting...</span>
+			<div class="weblog-actions">
+				<button type="button" id="ws-pause" class="btn btn-sm">Pause</button>
+				<button type="button" id="ws-clear" class="btn btn-sm">Clear</button>
+				<button type="button" id="ws-copy" class="btn btn-sm">Copy</button>
+				<label class="pill" style="cursor:pointer"><input type="checkbox" id="ws-autoscroll" checked> Auto-scroll</label>
+			</div>
+		</div>
+		<textarea readonly id="t1" class="weblog-term" cols="340" rows="25" wrap="off" name="t1"></textarea>
+		<div class="hint-box">
+			Hints: Change LogLevel <a href="/logging">here</a> and reinitialize Thermostat <a href="/thermostat_reinit">there</a>. Use LogLevel Verbose to see all MCU communication.
+		</div>
+	</div>
 )=====";
 
 
@@ -164,7 +177,11 @@ public:
 			this->network->log()->notice(PSTR("weblog"));
 			page->print(FPSTR(HTTP_WEBLOG));
 			page->print(FPSTR(HTTP_HOME_BUTTON));
+#ifdef MINIMAL
 			page->print(FPSTR(HTTP_WEBLOG_SCRIPT));
+#else
+			page->print(F("<script defer src=\"/ui/weblog.js\"></script>"));
+#endif
 		});
 		this->addPage(weblogPage);
     

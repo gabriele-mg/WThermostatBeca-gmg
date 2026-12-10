@@ -31,9 +31,9 @@ const static char* DEFAULT_TIME_DST PROGMEM = "0,3,0,2,120";
 const static char* DEFAULT_TIME_STD PROGMEM = "0,10,0,3,60";
 
 const static char HTTP_TEXT_CLOCK_HOWTO[] PROGMEM = R"=====(
-<div style="max-width: 400px">
-See <a href="https://github.com/fashberg/WThermostatBeca/blob/master/Configuration.md#4-configure-clock-settings"
-target="_blank">github.com/fashberg/WThermostatBeca/blob/master/Configuration.md</a> 
+<div class="hint-box">
+See <a href="https://github.com/gabriele-mg/WThermostatBeca-gmg/blob/master/Configuration.md#6-configure-clock-settings"
+target="_blank">github.com/gabriele-mg/WThermostatBeca-gmg/blob/master/Configuration.md</a> 
 for Howto set Timezone and Daylight-Savings
 </div>
 )=====";

@@ -295,29 +295,30 @@ WThermostatBeca targets `1 MB` ESP8266 modules (`eagle.flash.1m.ld`):
 
 | Image | `.bin` size | `.bin.gz` size | Min free OTA space while running |
 | :--- | ---: | ---: | ---: |
-| `wthermostat-2026.12.0-gmg` | `449,552 B` | `313,194 B` | `569,344 B` |
-| `wthermostat-minimal-2026.12.0-gmg` | `356,672 B` | `254,600 B` | `659,456 B` |
+| `wthermostat-2026.12.1-beta1-gmg` *(Beta)* | `475,584 B` | `333,037 B` | `~540 KB` |
+| `wthermostat-2026.12.0-gmg` *(Stable)* | `449,552 B` | `313,194 B` | `569,344 B` |
+| `wthermostat-minimal-2026.12.1-beta1-gmg` | `356,672 B` | `254,613 B` | `659,456 B` |
 
-Both `.bin` and compressed `.bin.gz` images are supported directly in `/firmware` (including in `1.22-fas`). Using `.bin.gz` leaves over `256 KB` of free OTA margin even during direct upgrades.
+Both `.bin` and compressed `.bin.gz` images are supported directly in `/firmware` (including in `1.22-fas`). Using `.bin.gz` leaves over `200 KB` (`~325 KiB` beta) of free OTA margin even during direct upgrades.
 
-### Upgrading from `1.22-fas` (or `1.23.beta1-fas`) to `2026.12.0-gmg`
+### Upgrading from `1.22-fas` (or `1.23.beta1-fas`) to GMG Fork
 
 * **Direct OTA (recommended)**:
   1. Reboot the device from the Web-GUI (`http://<device_ip>/`) to free heap.
-  2. Go to `http://<device_ip>/firmware` and upload **`wthermostat-2026.12.0-gmg.bin.gz`**.
+  2. Go to `http://<device_ip>/firmware` and upload **`wthermostat-2026.12.1-beta1-gmg.bin.gz`** (or stable `2026.12.0-gmg`).
   3. After reboot, EEPROM migrates automatically (`0x64/0xF1` → `0x66/0xF1`): Wi-Fi, MQTT, NTP/TZ, thermostat model, floor sensor, `switchBackToAuto`, deadzone, weekday offset and log levels are preserved.
 * **Two-step OTA via `wthermostat-minimal` (or aborting back to `1.22-fas`)**:
-  1. Upload **`wthermostat-minimal-2026.12.0-gmg.bin.gz`** via `/firmware` and wait for reboot.
-  2. Do **not** save `/wifi` while in `-minimal`. Reopen `/firmware` and upload **`wthermostat-2026.12.0-gmg.bin.gz`** (application settings from `1.22-fas` migrate cleanly).
+  1. Upload **`wthermostat-minimal-2026.12.1-beta1-gmg.bin.gz`** via `/firmware` and wait for reboot.
+  2. Do **not** save `/wifi` while in `-minimal`. Reopen `/firmware` and upload **`wthermostat-2026.12.1-beta1-gmg.bin.gz`** (application settings from `1.22-fas` migrate cleanly).
   3. If you decide to abort while still running `-minimal` (and never saved `/wifi`), flashing `wthermostat-1.22-fas.bin.gz` back preserves 100% of original `1.22-fas` settings.
 
-### Downgrading from `2026.12.0-gmg` via `wthermostat-minimal`
+### Downgrading via `wthermostat-minimal`
 
-Always step through **`wthermostat-minimal-2026.12.0-gmg.bin.gz`** when downgrading to `1.22-fas` or `1.23.beta1-fas`:
+Always step through **`wthermostat-minimal-*.bin.gz`** when downgrading to `1.22-fas` or `1.23.beta1-fas`:
 
-1. Download **`wthermostat-minimal-2026.12.0-gmg.bin.gz`** from this fork's [Releases](https://github.com/gabriele-mg/WThermostatBeca/releases) and the target firmware (e.g., **`wthermostat-1.22-fas.bin.gz`** or **`wthermostat-1.23.beta1-fas.bin.gz`**) from [fashberg/WThermostatBeca/releases](https://github.com/fashberg/WThermostatBeca/releases).
+1. Download **`wthermostat-minimal-2026.12.1-beta1-gmg.bin.gz`** from this fork's [Releases](https://github.com/gabriele-mg/WThermostatBeca-gmg/releases) and the target firmware (e.g., **`wthermostat-1.22-fas.bin.gz`** or **`wthermostat-1.23.beta1-fas.bin.gz`**) from [fashberg/WThermostatBeca/releases](https://github.com/fashberg/WThermostatBeca/releases).
 2. Open `http://<device_ip>/` and click **Reboot** to free RAM.
-3. Open `http://<device_ip>/firmware`, upload **`wthermostat-minimal-2026.12.0-gmg.bin.gz`**, and wait ~15–30 seconds for reboot into `2026.12.0-gmg-minimal`.
+3. Open `http://<device_ip>/firmware`, upload **`wthermostat-minimal-2026.12.1-beta1-gmg.bin.gz`**, and wait ~15–30 seconds for reboot into `-minimal`.
 4. Reopen `http://<device_ip>/firmware`.
    * *Anti-brick SoftAP fallback*: `-minimal` forces AP fallback always active; if Wi-Fi fails after 10 connection attempts, connect to **`WThermostat-<chipId>`** (password **`12345678`**) and open **`http://192.168.4.1/firmware`**.
    * *Important*: Do **not** save `/wifi` in `-minimal` if downgrading to `1.23.beta1-fas` and wanting settings preserved (saving `/wifi` in `-minimal` writes isolated flag `0x66/0xFE`, preserving network settings and cleanly resetting application defaults).

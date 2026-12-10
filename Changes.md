@@ -1,5 +1,27 @@
 # Changelog
 
+## Version 2026.12.1-beta1-gmg (2026-12-10) — Beta
+
+Beta release introducing a modern, responsive **Dark / Light Web UI** and **HTTP JSON/Control API** inspired by [`labodj/WThermostatBeca-labo`](https://github.com/labodj/WThermostatBeca-labo), while keeping the `0x66/0xF1` EEPROM layout and `wthermostat-minimal` upgrade/downgrade paths intact.
+
+### Modern Local Web UI & Assets (`ui/`, `pio/web_assets.py`)
+* **Interactive Home Dashboard (`/config`)**: responsive desktop/mobile layout with automatic Dark/Light theme (`prefers-color-scheme`) plus persistent manual toggle (`Light UI` / `Dark UI`), interactive 270° SVG rotary temperature dial with touch/pointer/keyboard and `±step` controls, live `/api/state` polling (`3s`), Mode/Preset/Fan segmented buttons (`BHT-002-GxLW` and `BAC-002-ALW`), quick toggles (`Keypad Lock`, `Eco Mode`, `Switch Back to Auto`), next schedule summary (`nextResumePeriod()`), collapsible Settings & Tools drawer (`Reinit MCU`, `Reboot Device`, `Push HA Discovery`, `Remove HA Discovery`).
+* **Modernized Weekly Schedules (`/thermostat_schedules`)**: Workdays (1–5) / Saturday (6) / Sunday (7) day-group tabs, color-coded 24-hour thermal timeline preview, quick copy between day groups, `Undo` / `Discard`, and client-side + server-side chronological validation (`P1–P6`) with automatic rollback (`WBecaDevice.h`) if out-of-order or out-of-range values are submitted.
+* **Live WebLog, Config, Info & Safety (`WLogDevice.h`, `WClock.h`, `WBecaDevice.h`)**:
+  * WebSocket status pill (`Connected` / `Disconnected` / `Paused`), `Pause`, `Clear`, `Copy`, and `Auto-scroll` controls on `/logging_weblog`.
+  * Confirmation prompt (`/thermostat_reinit` → `/save_thermostat_reinit?confirm=1`) before restarting the MCU serial handshake.
+  * Added `Keypad Lock`, `Switch Back to Auto`, `MQTT Status`, and `MQTT Base Topic` rows to `/info`.
+  * Unified responsive styling across `/wifi`, `/clock`, `/thermostat`, `/logging`, `/info`, and `/firmware`, preserving WAdapter legacy JS globals (`eb`, `qs`, `sp`, `c`, `hideStaticIpGroup`, `hideMqttGroup`, `disableBtn`), dimming Floor Sensor when `BAC-002-ALW` is selected, adding an OTA size checker and `Back to Home` button on `/firmware`, and updating fork documentation links to `gabriele-mg/WThermostatBeca-gmg`.
+* **Zero-Node.js Asset Packer (`pio/web_assets.py`, `platformio.ini`)**: deterministic Python 3 build hook packing `ui/{style.css,common.js,dial.js,home.js,schedules.js,weblog.js}` into gzipped `PROGMEM` arrays (`web_assets_gz.h`, `13,159 B` total gzipped in flash) for `wthermostat` and `wthermostat-debug` only (`wthermostat-minimal` remains excluded and unchanged).
+
+### HTTP JSON & Control API (`WBecaDevice.h`)
+* Added `GET /api/state`, `POST /api/control` (`power`, `targetTemperature`, `mode`, `preset`, `fanMode`, `ecoMode`, `locked`, `switchBackToAuto`), `POST /api/hassdiscovery` (`remove=0|1`), and `Accept: application/json` negotiation on `GET /config`.
+* Fixed `GET /things/thermostat/schedules` (previously returned `404`) by registering `bindWebServerCalls(webServer)` inside `WBecaDevice::webserverInitHook()`.
+
+### Verified Beta Build Sizes (ESP8266 1 MB)
+* `wthermostat-2026.12.1-beta1-gmg`: `475,584 B` `.bin` / `333,037 B` `.bin.gz` (Flash `46.0%` / `471,427 B`, RAM `41.8%` / `34,264 B`) — fits direct `.bin.gz` OTA from `1.22-fas` and `2026.12.0-gmg` with `> 200 KB` OTA headroom.
+* `wthermostat-minimal-2026.12.1-beta1-gmg`: `356,672 B` `.bin` / `254,613 B` `.bin.gz` (Flash `34.4%` / `352,523 B`, RAM `38.2%` / `31,280 B`) — UI and EEPROM layout untouched.
+
 ## Version 2026.12.0-gmg (2026-12-09)
 
 Fork by @gabriele-mg based on `fashberg/WThermostatBeca` (`1.23.beta1-fas` / `b53a414`) and `klausahrenberg/WThermostatBeca`.
