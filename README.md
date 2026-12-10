@@ -291,7 +291,7 @@ mosquitto_pub -h mqtt -t "home/room/cmnd/things/thermostat/hassdiscovery" -n
 Frontend assets in [`ui/`](ui) are minified and gzipped into C `PROGMEM` arrays (`web_assets_gz.h`) automatically at build time by [`pio/web_assets.py`](pio/web_assets.py) using standard Python 3 — no Node.js/npm toolchain needed.
 
 ```sh
-git clone --recursive https://github.com/gabriele-mg/WThermostatBeca-gmg.git
+git clone https://github.com/gabriele-mg/WThermostatBeca-gmg.git
 cd WThermostatBeca-gmg
 
 # Production full firmware (.bin in build_output/firmware/)
