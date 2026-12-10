@@ -34,7 +34,7 @@ Steps are in general:
 * Stay at page 'Network configuration'
 * Select checkbox 'Support MQTT', web page will extend
 * Fill out 'MQTT Server', 'MQTT User' (optional), 'MQTT password' (optional) and 'MQTT topic'
-* If you are using Home Assistant then check "Support Autodiscovery for Home Assistant using MQTT". In `2026.12.0-gmg`, Home Assistant registers up to 7 entities (`climate`, Temperature, Floor Temperature when enabled on BHT-002, WiFi RSSI, IP Address, `Child Lock` switch, `Switch Back to Auto` switch). You can re-trigger autodiscovery anytime via MQTT topic `<your_topic>/cmnd/things/thermostat/hassdiscovery`.
+* If you are using Home Assistant then check "Support Autodiscovery for Home Assistant using MQTT". In the GMG fork (`2026.12.0-gmg`+), Home Assistant registers up to 7 entities (`climate`, Temperature, Floor Temperature when enabled on BHT-002, WiFi RSSI, IP Address, `Child Lock` switch, `Switch Back to Auto` switch). You can re-trigger autodiscovery anytime via MQTT topic `<your_topic>/cmnd/things/thermostat/hassdiscovery`.
 * For some other Smart Home Server (e.g. OpenHAB) optionally check "Send all values also as single values via MQTT" (then you don't have to parse JSON-Strings from summarized output).
 * Press 'Save Configuration' and wait for reboot of device.
 

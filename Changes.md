@@ -1,8 +1,8 @@
 # Changelog
 
-## Version 2026.12.1-beta1-gmg (2026-12-10) — Beta
+## Version 2026.12.1-gmg (2026-12-10)
 
-Beta release introducing a modern, responsive **Dark / Light Web UI** and **HTTP JSON/Control API** inspired by [`labodj/WThermostatBeca-labo`](https://github.com/labodj/WThermostatBeca-labo), while keeping the `0x66/0xF1` EEPROM layout and `wthermostat-minimal` upgrade/downgrade paths intact.
+Stable release (promoted from `2026.12.1-beta1-gmg`) introducing a modern, responsive **Dark / Light Web UI** and **HTTP JSON/Control API** inspired by [`labodj/WThermostatBeca-labo`](https://github.com/labodj/WThermostatBeca-labo), while keeping the `0x66/0xF1` EEPROM layout and `wthermostat-minimal` upgrade/downgrade paths intact.
 
 ### Modern Local Web UI & Assets (`ui/`, `pio/web_assets.py`)
 * **Interactive Home Dashboard (`/config`)**: responsive desktop/mobile layout with automatic Dark/Light theme (`prefers-color-scheme`) plus persistent manual toggle (`Light UI` / `Dark UI`), interactive 270° SVG rotary temperature dial with touch/pointer/keyboard and `±step` controls, live `/api/state` polling (`3s`), Mode/Preset/Fan segmented buttons (`BHT-002-GxLW` and `BAC-002-ALW`), quick toggles (`Keypad Lock`, `Eco Mode`, `Switch Back to Auto`), next schedule summary (`nextResumePeriod()`), collapsible Settings & Tools drawer (`Reinit MCU`, `Reboot Device`, `Push HA Discovery`, `Remove HA Discovery`).
@@ -18,9 +18,13 @@ Beta release introducing a modern, responsive **Dark / Light Web UI** and **HTTP
 * Added `GET /api/state`, `POST /api/control` (`power`, `targetTemperature`, `mode`, `preset`, `fanMode`, `ecoMode`, `locked`, `switchBackToAuto`), `POST /api/hassdiscovery` (`remove=0|1`), and `Accept: application/json` negotiation on `GET /config`.
 * Fixed `GET /things/thermostat/schedules` (previously returned `404`) by registering `bindWebServerCalls(webServer)` inside `WBecaDevice::webserverInitHook()`.
 
-### Verified Beta Build Sizes (ESP8266 1 MB)
-* `wthermostat-2026.12.1-beta1-gmg`: `475,584 B` `.bin` / `333,037 B` `.bin.gz` (Flash `46.0%` / `471,427 B`, RAM `41.8%` / `34,264 B`) — fits direct `.bin.gz` OTA from `1.22-fas` and `2026.12.0-gmg` with `> 200 KB` OTA headroom.
-* `wthermostat-minimal-2026.12.1-beta1-gmg`: `356,672 B` `.bin` / `254,613 B` `.bin.gz` (Flash `34.4%` / `352,523 B`, RAM `38.2%` / `31,280 B`) — UI and EEPROM layout untouched.
+### Documentation & Release Channels
+* Created dedicated [`BETA.md`](BETA.md) for all future beta/pre-release previews, notes, and testing instructions so [`README.md`](README.md) always reflects the latest stable release only.
+* Updated [`README.md`](README.md), [`Flashing.md`](Flashing.md), [`Configuration.md`](Configuration.md), and `docs/images/*.png` screenshots (`BHT-002-GxLW` and `Minimal`) for stable `2026.12.1-gmg`.
+
+### Verified Build Sizes (ESP8266 1 MB)
+* `wthermostat-2026.12.1-gmg`: `475,568 B` `.bin` / `333,025 B` `.bin.gz` (Flash `46.0%` / `471,419 B`, RAM `41.8%` / `34,264 B`) — fits direct `.bin.gz` OTA from `1.22-fas` and `2026.12.0-gmg` with `~540 KB` free OTA space.
+* `wthermostat-minimal-2026.12.1-gmg`: `356,672 B` `.bin` / `254,599 B` `.bin.gz` (Flash `34.4%` / `352,515 B`, RAM `38.2%` / `31,280 B`) — UI and EEPROM layout untouched.
 
 ## Version 2026.12.0-gmg (2026-12-09)
 
