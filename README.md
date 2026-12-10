@@ -8,7 +8,6 @@ Local open-source firmware replacing Tuya's cloud module software on **ESP8266-b
 [![Beta Channel](https://img.shields.io/badge/beta%20channel-BETA.md-f59e0b)](BETA.md)
 [![Build](https://github.com/gabriele-mg/WThermostatBeca-gmg/actions/workflows/build.yml/badge.svg)](https://github.com/gabriele-mg/WThermostatBeca-gmg/actions)
 [![Downloads](https://img.shields.io/github/downloads/gabriele-mg/WThermostatBeca-gmg/total)](https://github.com/gabriele-mg/WThermostatBeca-gmg/releases)
-[![Gitpod](https://img.shields.io/badge/Gitpod-ready--to--code-blue?logo=gitpod)](https://gitpod.io/#https://github.com/gabriele-mg/WThermostatBeca-gmg)
 
 > Based on the work of **Folke Ashberg** ([fashberg/WThermostatBeca](https://github.com/fashberg/WThermostatBeca)) and **Klaus Ahrenberg** ([klausahrenberg/WThermostatBeca](https://github.com/klausahrenberg/WThermostatBeca)), with Web UI design inspired by **WThermostatBeca-labo** ([labodj/WThermostatBeca-labo](https://github.com/labodj/WThermostatBeca-labo)).
 >
@@ -305,7 +304,7 @@ pio run -e wthermostat-minimal
 pio run -e wthermostat-debug
 ```
 
-To compress for OTA (`gzip -9 -k build_output/firmware/wthermostat-*.bin`), or open directly in [Gitpod](https://gitpod.io/#https://github.com/gabriele-mg/WThermostatBeca-gmg). Automated builds run on every push and release tag via [`.github/workflows/build.yml`](.github/workflows/build.yml).
+Compress for OTA with `gzip -9 -k build_output/firmware/wthermostat-*.bin`. Automated builds run on every push and release tag via [`.github/workflows/build.yml`](.github/workflows/build.yml).
 
 </details>
 

@@ -7,9 +7,12 @@
 .vscode/settings.json
 build_output
 firmware.map
-docs/Originals/
-docs/large/
-thermostat.code-workspace
 debug.log
 platformio_override.ini
 *.bin
+*.bin.gz
+*.elf
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
