@@ -12,102 +12,15 @@
 #endif
 const static char GMG_THERM_INFO[]                  PROGMEM = R"=====(
 <div class="hint-box">
-	If you have any questions see documentation at
-	<a href="https://github.com/gabriele-mg/WThermostatBeca-gmg/blob/master/Configuration.md" target="_blank">github.com/gabriele-mg/WThermostatBeca-gmg/blob/master/Configuration.md</a>
+	Docs: <a href="https://github.com/gabriele-mg/WThermostatBeca-gmg/blob/master/Configuration.md" target="_blank">Configuration.md</a>
 </div>
-)=====";
-const static char HTTP_HOME_DASHBOARD_TMPL[]        PROGMEM = R"=====(
-<div id="wt-app" data-init="%s">
-  <div class="top-bar">
-    <div class="brand-wrap">
-      <div class="brand-title"><span id="wt-name">%s</span></div>
-      <div class="brand-sub" id="wt-meta">WThermostatBeca</div>
-    </div>
-    <div class="top-actions">
-      <span id="wt-status" class="pill"><span class="dot"></span>Loading...</span>
-      <span id="wt-mqtt" class="pill" hidden><span class="dot"></span>MQTT</span>
-      <button type="button" class="btn btn-sm" data-theme-toggle>Theme</button>
-    </div>
-  </div>
-  <div class="dash-grid">
-    <div class="card dial-card">
-      <div id="wt-dial" class="dial"></div>
-      <div class="stepper-row">
-        <button type="button" id="wt-minus" class="step-btn" aria-label="Decrease target">-</button>
-        <button type="button" id="wt-power" class="power-btn is-off">Power Off</button>
-        <button type="button" id="wt-plus" class="step-btn" aria-label="Increase target">+</button>
-      </div>
-    </div>
-    <div class="stack">
-      <div class="card">
-        <div class="card-title">Mode</div>
-        <div id="wt-modes" class="segments"></div>
-      </div>
-      <div class="card">
-        <div class="card-title">Preset</div>
-        <div id="wt-presets" class="segments"></div>
-      </div>
-      <div class="card" id="wt-fan-card" hidden>
-        <div class="card-title">Fan Speed</div>
-        <div id="wt-fans" class="segments"></div>
-      </div>
-      <div class="card">
-        <div class="card-title">Controls</div>
-        <div class="toggle-list">
-          <div class="toggle-row">
-            <div class="toggle-label"><strong>Keypad Lock</strong><small>Disable physical touch buttons</small></div>
-            <button type="button" id="wt-lock" class="toggle-btn" aria-pressed="false"></button>
-          </div>
-          <div class="toggle-row">
-            <div class="toggle-label"><strong>Eco Mode</strong><small>Away energy-saving target</small></div>
-            <button type="button" id="wt-eco" class="toggle-btn" aria-pressed="false"></button>
-          </div>
-          <div class="toggle-row">
-            <div class="toggle-label"><strong>Switch Back to Auto</strong><small>Resume schedule on next period</small></div>
-            <button type="button" id="wt-switch-auto" class="toggle-btn" aria-pressed="false"></button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="program-card">
-    <div class="program-meta">
-      <strong>Schedule Program</strong>
-      <span id="wt-next-sched">Loading schedule...</span>
-    </div>
-    <a class="btn btn-sm btn-primary" href="/thermostat_schedules">Edit Schedules</a>
-  </div>
-  <details class="tools">
-    <summary>Settings &amp; Device Tools</summary>
-    <div class="tools-body">
-      <div class="nav-grid">
-        <a class="btn" href="/thermostat_schedules">Schedules</a>
-        <a class="btn" href="/thermostat">Thermostat Config</a>
-        <a class="btn" href="/clock">Clock &amp; NTP</a>
-        <a class="btn" href="/wifi">Wi-Fi &amp; MQTT</a>
-        <a class="btn" href="/logging">Logging Config</a>
-        <a class="btn" href="/logging_weblog">Live Weblog</a>
-        <a class="btn" href="/info">Device Info</a>
-        <a class="btn" href="/firmware">Firmware OTA</a>
-        <a class="btn btn-danger" href="/thermostat_reinit">Reinit MCU</a>
-        <a class="btn btn-danger" href="/reset" onclick="return confirm('Reboot thermostat?')">Reboot Device</a>
-      </div>
-      <div id="wt-hass-actions" class="action-bar" hidden>
-        <button type="button" id="wt-hass-add" class="btn btn-sm">Push HA Discovery</button>
-        <button type="button" id="wt-hass-del" class="btn btn-sm btn-danger">Remove HA Discovery</button>
-      </div>
-      <div id="wt-toast" class="toast"></div>
-    </div>
-  </details>
-</div>
-<script defer src="/ui/home.js"></script>
 )=====";
 
 // see https://www.home-assistant.io/docs/mqtt/discovery/ 
 // and https://www.home-assistant.io/integrations/climate.mqtt/
 // LWT = Last Will & Testament
-const static char MQTT_HASS_AUTODISCOVERY_CLIMATE[]         PROGMEM = R"=====({"name":null,"def_ent_id":"climate.%s","uniq_id":"%s","dev":{"ids":["%s"],"name":"%s","mdl":"%s","sw":"%s","mf":"WThermostatBeca","cu":"http://%s/config/"},"~":"%s","avty_t":"~/tele/LWT","pl_avail":"Online","pl_not_avail":"Offline","act_t":"~/stat/things/thermostat/properties","act_tpl":"{{value_json.action}}","mode_cmd_t":"~/cmnd/things/thermostat/properties/mode","mode_stat_t":"~/stat/things/thermostat/properties","mode_stat_tpl":"{{value_json.mode}}","temp_cmd_t":"~/cmnd/things/thermostat/properties/targetTemperature","temp_stat_t":"~/stat/things/thermostat/properties","temp_stat_tpl":"{{value_json.targetTemperature}}","curr_temp_t":"~/stat/things/thermostat/properties","curr_temp_tpl":"{{value_json.temperature}}","pr_mode_cmd_t":"~/cmnd/things/thermostat/properties/preset","pr_mode_stat_t":"~/stat/things/thermostat/properties","pr_mode_val_tpl":"{{value_json.preset}}","pr_modes":["away"],"min_temp":5,"max_temp":35,"temp_step":%s,"temp_unit":"C","modes":["heat","auto","off"]})=====";
-const static char MQTT_HASS_AUTODISCOVERY_AIRCO[]         PROGMEM = R"=====({"name":null,"def_ent_id":"climate.%s","uniq_id":"%s","dev":{"ids":["%s"],"name":"%s","mdl":"%s","sw":"%s","mf":"WThermostatBeca","cu":"http://%s/config/"},"~":"%s","avty_t":"~/tele/LWT","pl_avail":"Online","pl_not_avail":"Offline","act_t":"~/stat/things/thermostat/properties","act_tpl":"{{value_json.action}}","mode_cmd_t":"~/cmnd/things/thermostat/properties/mode","mode_stat_t":"~/stat/things/thermostat/properties","mode_stat_tpl":"{{value_json.mode}}","temp_cmd_t":"~/cmnd/things/thermostat/properties/targetTemperature","temp_stat_t":"~/stat/things/thermostat/properties","temp_stat_tpl":"{{value_json.targetTemperature}}","curr_temp_t":"~/stat/things/thermostat/properties","curr_temp_tpl":"{{value_json.temperature}}","fan_mode_cmd_t":"~/cmnd/things/thermostat/properties/fanMode","fan_mode_stat_t":"~/stat/things/thermostat/properties","fan_mode_stat_tpl":"{{'None' if value_json.fanMode in ('','none') else value_json.fanMode}}","fan_modes":["auto","low","medium","high"],"pr_mode_cmd_t":"~/cmnd/things/thermostat/properties/preset","pr_mode_stat_t":"~/stat/things/thermostat/properties","pr_mode_val_tpl":"{{value_json.preset}}","pr_modes":["away","scheduler"],"min_temp":10,"max_temp":35,"temp_step":%s,"temp_unit":"C","modes":["heat","cool","fan_only","off"]})=====";
+const static char MQTT_HASS_AUTODISCOVERY_CLIMATE[]         PROGMEM = R"=====({"name":null,"def_ent_id":"climate.%s","uniq_id":"%s","dev":{"ids":["%s"],"name":"%s","mdl":"%s","sw":"%s","mf":"WThermostatBeca","cu":"http://%s/config"},"~":"%s","avty_t":"~/tele/LWT","pl_avail":"Online","pl_not_avail":"Offline","act_t":"~/stat/things/thermostat/properties","act_tpl":"{{value_json.action}}","mode_cmd_t":"~/cmnd/things/thermostat/properties/mode","mode_stat_t":"~/stat/things/thermostat/properties","mode_stat_tpl":"{{value_json.mode}}","temp_cmd_t":"~/cmnd/things/thermostat/properties/targetTemperature","temp_stat_t":"~/stat/things/thermostat/properties","temp_stat_tpl":"{{value_json.targetTemperature}}","curr_temp_t":"~/stat/things/thermostat/properties","curr_temp_tpl":"{{value_json.temperature}}","pr_mode_cmd_t":"~/cmnd/things/thermostat/properties/preset","pr_mode_stat_t":"~/stat/things/thermostat/properties","pr_mode_val_tpl":"{{value_json.preset}}","pr_modes":["away"],"min_temp":5,"max_temp":35,"temp_step":%s,"temp_unit":"C","modes":["heat","auto","off"]})=====";
+const static char MQTT_HASS_AUTODISCOVERY_AIRCO[]         PROGMEM = R"=====({"name":null,"def_ent_id":"climate.%s","uniq_id":"%s","dev":{"ids":["%s"],"name":"%s","mdl":"%s","sw":"%s","mf":"WThermostatBeca","cu":"http://%s/config"},"~":"%s","avty_t":"~/tele/LWT","pl_avail":"Online","pl_not_avail":"Offline","act_t":"~/stat/things/thermostat/properties","act_tpl":"{{value_json.action}}","mode_cmd_t":"~/cmnd/things/thermostat/properties/mode","mode_stat_t":"~/stat/things/thermostat/properties","mode_stat_tpl":"{{value_json.mode}}","temp_cmd_t":"~/cmnd/things/thermostat/properties/targetTemperature","temp_stat_t":"~/stat/things/thermostat/properties","temp_stat_tpl":"{{value_json.targetTemperature}}","curr_temp_t":"~/stat/things/thermostat/properties","curr_temp_tpl":"{{value_json.temperature}}","fan_mode_cmd_t":"~/cmnd/things/thermostat/properties/fanMode","fan_mode_stat_t":"~/stat/things/thermostat/properties","fan_mode_stat_tpl":"{{'None' if value_json.fanMode in ('','none') else value_json.fanMode}}","fan_modes":["auto","low","medium","high"],"pr_mode_cmd_t":"~/cmnd/things/thermostat/properties/preset","pr_mode_stat_t":"~/stat/things/thermostat/properties","pr_mode_val_tpl":"{{value_json.preset}}","pr_modes":["away","scheduler"],"min_temp":10,"max_temp":35,"temp_step":%s,"temp_unit":"C","modes":["heat","cool","fan_only","off"]})=====";
 const static char MQTT_HASS_AUTODISCOVERY_SENSOR[]         PROGMEM = R"=====({"name":"Temperature","def_ent_id":"sensor.%s_temperature","uniq_id":"%s","dev_cla":"temperature","stat_cla":"measurement","unit_of_meas":"°C","dev":{"ids":["%s"]},"~":"%s","avty_t":"~/tele/LWT","pl_avail":"Online","pl_not_avail":"Offline","stat_t":"~/stat/things/thermostat/properties","val_tpl":"{{value_json.temperature}}"})=====";
 const static char MQTT_HASS_AUTODISCOVERY_SENSORFLOOR[]         PROGMEM = R"=====({"name":"Floor Temperature","def_ent_id":"sensor.%s_floor_temperature","uniq_id":"%s","dev_cla":"temperature","stat_cla":"measurement","unit_of_meas":"°C","dev":{"ids":["%s"]},"~":"%s","avty_t":"~/tele/LWT","pl_avail":"Online","pl_not_avail":"Offline","stat_t":"~/stat/things/thermostat/properties","val_tpl":"{{value_json.floorTemperature}}"})=====";
 const static char MQTT_HASS_AUTODISCOVERY_SENSORRSSI[]         PROGMEM = R"=====({"name":"WiFi RSSI","def_ent_id":"sensor.%s_wifi_rssi","uniq_id":"%s","dev_cla":"signal_strength","stat_cla":"measurement","ent_cat":"diagnostic","unit_of_meas":"dBm","dev":{"ids":["%s"]},"~":"%s","avty_t":"~/tele/LWT","pl_avail":"Online","pl_not_avail":"Offline","stat_t":"~/stat/things/network/properties","val_tpl":"{{value_json.rssi}}"})=====";
@@ -550,94 +463,22 @@ public:
 		WPage * schedulePage=new WPage(ID_PAGE_SCHEDULE, TITLE_PAGE_SCHEDULE);
 		schedulePage->setPrintPage([this,schedulePage](AsyncWebServerRequest* request, AsyncResponseStream* page) {
 			this->network->log()->notice(PSTR("Schedules"));
-			page->printf_P(HTTP_CONFIG_PAGE_BEGIN, ((String)getId()+"_"+schedulePage->getId()).c_str());
-			double prec = getTemperaturePrecision();
-			const char* stepAttr = (prec >= 0.75) ? "1" : ((prec < 0.2) ? "0.1" : "0.5");
-			int minT = (getThermostatModel() == MODEL_BAC_002_ALW) ? 10 : 5;
-			page->print(F("<h2>Schedules</h2><div class='schedules'>"
-			              "<div class='sched-tabs'>"
-			              "<button type='button' class='sched-tab active' data-day='w'>Workdays (1-5)</button>"
-			              "<button type='button' class='sched-tab' data-day='a'>Saturday (6)</button>"
-			              "<button type='button' class='sched-tab' data-day='u'>Sunday (7)</button>"
-			              "</div><div id='sched-error' class='sched-banner' hidden></div>"));
-			for (int d = 0; d < 3; d++) {
-				char dc = SCHEDULES_DAYS[d];
-				page->printf_P(PSTR("<fieldset class='sched-panel%s' data-day='%c'>"
-				                    "<legend>%s</legend>"
-				                    "<div class='timeline' data-day='%c'></div>"),
-					(d == 0 ? " active" : ""), dc,
-					(d == 0 ? "Workdays (Mon-Fri)" : (d == 1 ? "Saturday" : "Sunday")), dc);
-				for (int p = 0; p < 6; p++) {
-					char pc = SCHEDULES_PERIODS[p];
-					char keyH[4];
-					char keyT[4];
-					snprintf(keyH, 4, "%c%ch", dc, pc);
-					snprintf(keyT, 4, "%c%ct", dc, pc);
-					page->printf_P(PSTR("<div class=\"schedule-period\" data-day=\"%c\" data-period=\"%c\">"
-					                    "<span class=\"period-badge\">P%c</span>"
-					                    "<div class=\"period-field\"><label>Time</label>"
-					                    "<input type=\"time\" name=\"%c%ch\" value=\"%s\" required></div>"
-					                    "<div class=\"period-field\"><label>Temp (&deg;C)</label>"
-					                    "<input type=\"number\" step=\"%s\" min=\"%d\" max=\"35\" name=\"%c%ct\" value=\"%s\" required></div>"
-					                    "</div>"),
-						dc, pc, pc, dc, pc, this->getSchedulesValue(keyH).c_str(),
-						stepAttr, minT, dc, pc, this->getSchedulesValue(keyT).c_str());
-				}
-				page->print(F("</fieldset>"));
-			}
-			page->print(F("<div class='sched-footer'><div class='action-bar'>"
-			              "<button type='button' class='btn btn-sm' data-copy-from='w' data-copy-to='a'>Copy Workdays &rarr; Sat</button>"
-			              "<button type='button' class='btn btn-sm' data-copy-from='w' data-copy-to='u'>Copy Workdays &rarr; Sun</button>"
-			              "<button type='button' class='btn btn-sm' data-copy-from='a' data-copy-to='u'>Copy Sat &rarr; Sun</button>"
-			              "<button type='button' id='sched-undo' class='btn btn-sm'>Undo</button>"
-			              "<button type='button' id='sched-discard' class='btn btn-sm'>Discard</button>"
-			              "</div></div></div>"));
-			page->printf_P(HTTP_CONFIG_SAVE_BUTTON);
-			page->printf_P(HTTP_HOME_BUTTON);
-			page->print(F("<script defer src='/ui/schedules.js'></script>"));
+			page->print(F("<h2>Weekly Schedules</h2>"
+			              "<div id=\"wt-sched-app\" class=\"schedules\" data-empty=\"1\">"
+			              "<div id=\"sched-loading\" class=\"hint-box\">Loading schedules...</div>"
+			              "</div>"));
+			page->print(FPSTR(HTTP_HOME_BUTTON));
+			page->printf_P(PSTR("<script defer src=\"/ui/schedules.js?%s\"></script>"), this->network->getFirmwareVersion().c_str());
 		});
 		schedulePage->setSubmittedPage([this,schedulePage](AsyncWebServerRequest* request, AsyncResponseStream* page) {
 			this->network->log()->notice(PSTR("submitted"));
-			byte backup[54];
-			memcpy(backup, schedules, sizeof(backup));
-			int minT = (getThermostatModel() == MODEL_BAC_002_ALW) ? 10 : 5;
-			schedulesChanged = false;
-			for (char *period=const_cast<char*>(SCHEDULES_PERIODS); *period > 0; period++){
-				for (char *day=const_cast<char*>(SCHEDULES_DAYS); *day > 0; day++){
-					char keyH[4];
-					char keyT[4];
-					snprintf(keyH, 4, "%c%ch", *day, *period);
-					snprintf(keyT, 4, "%c%ct", *day, *period);
-					String valueH = getValueOrEmpty(request, keyH);
-					String valueT = getValueOrEmpty(request, keyT);
-					processSchedulesKeyValue(keyH, valueH.c_str());
-					processSchedulesKeyValue(keyT, valueT.c_str());
-				}
-			}
-			bool valid = true;
-			for (int d = 0; d < 3 && valid; d++) {
-				int prevMins = -1;
-				for (int p = 0; p < 6; p++) {
-					int idx = d * 18 + p * 3;
-					byte mm = schedules[idx + 0];
-					byte hh = schedules[idx + 1];
-					double temp = (double)schedules[idx + 2] / getTemperatureFactor();
-					int mins = (int)hh * 60 + (int)mm;
-					if (hh > 23 || mm > 59 || mins < prevMins || temp < (double)minT || temp > 35.0) {
-						valid = false;
-						break;
-					}
-					prevMins = mins;
-				}
-			}
-			if (!valid) {
-				memcpy(schedules, backup, sizeof(backup));
-				schedulesChanged = false;
-				page->print(F("<div class='sched-banner'>Invalid schedules: periods P1-P6 must be valid HH:MM in ascending order within device temperature limits.</div>"
-				              "<div class='action-bar'><a class='btn btn-primary' href='/thermostat_schedules'>Back to Schedules</a></div>"));
-			} else if (schedulesChanged) {
-				this->network->log()->notice(PSTR("Some schedules changed. Write to MCU..."));
-				this->schedulesToMcu();
+			bool changed = false;
+			String errMsg;
+			if (!applyAndValidateSchedules(request, changed, errMsg)) {
+				page->print(F("<div class='sched-banner'>"));
+				page->print(errMsg);
+				page->print(F("</div><div class='action-bar'><a class='btn btn-primary' href='/thermostat_schedules'>Back to Schedules</a></div>"));
+			} else if (changed) {
 				page->print(F("<div class='hint-box'>Schedules have been saved and sent to MCU.</div>"));
 			} else {
 				page->print(F("<div class='hint-box'>Nothing has been changed.</div>"));
@@ -692,45 +533,45 @@ public:
     	//ComboBox with model selection
     	page->printf_P(HTTP_COMBOBOX_BEGIN, F("Thermostat model:"), "tm");
     	page->printf_P(HTTP_COMBOBOX_ITEM, "0", (getThermostatModel() == 0 ? HTTP_SELECTED : ""), F("Floor heating (BHT-002-GxLW)"));
-    	page->printf_P(HTTP_COMBOBOX_ITEM, "1", (getThermostatModel() == 1 ? HTTP_SELECTED : ""), F("Heating, Cooling, Ventilation (BAC-002-ALW)"));
+    	page->printf_P(HTTP_COMBOBOX_ITEM, "1", (getThermostatModel() == 1 ? HTTP_SELECTED : ""), F("Fan coil A/C (BAC-002-ALW)"));
     	page->printf_P(HTTP_COMBOBOX_END);
 
 		// Temp precision
-		page->printf_P(HTTP_COMBOBOX_BEGIN, F("Temperature Precision (must match your hardware):"), "tp");
-		page->printf_P(HTTP_COMBOBOX_ITEM, "05", (getTemperatureFactor() ==  2.0f ? HTTP_SELECTED : ""), F("0.5 (default for most Devices)"));
+		page->printf_P(HTTP_COMBOBOX_BEGIN, F("Temperature precision:"), "tp");
+		page->printf_P(HTTP_COMBOBOX_ITEM, "05", (getTemperatureFactor() ==  2.0f ? HTTP_SELECTED : ""), F("0.5 (default)"));
 		page->printf_P(HTTP_COMBOBOX_ITEM, "10", (getTemperatureFactor() ==  1.0f ? HTTP_SELECTED : ""), F("1.0 (untested)"));
 		//page->printf_P(HTTP_COMBOBOX_ITEM), "01", (getTemperatureFactor() == 10.0f ? HTTP_SELECTED : "", "0.1");
 		page->printf_P(HTTP_COMBOBOX_END);
 
 		//Checkbox with support for relay
 		int rsMode=(this->isSupportingHeatingRelay() ? 1 :  (this->isSupportingCoolingRelay() ? 2 : 0));
-		page->printf_P(HTTP_COMBOBOX_BEGIN, F("Relay connected to GPIO Inputs:"), "rs");
+		page->printf_P(HTTP_COMBOBOX_BEGIN, F("Relay GPIO input:"), "rs");
 		page->printf_P(HTTP_COMBOBOX_ITEM, "_", (rsMode == 0 ? HTTP_SELECTED : ""), F("No Hardware Hack"));
 		page->printf_P(HTTP_COMBOBOX_ITEM, "h", (rsMode == 1 ? HTTP_SELECTED : ""), F("Heating-Relay at GPIO 5"));
 		page->printf_P(HTTP_COMBOBOX_ITEM, "c", (rsMode == 2 ? HTTP_SELECTED : ""), F("Cooling-Relay at GPIO 4"));
 		page->printf_P(HTTP_COMBOBOX_END);
 
 		// Calculated Heating 
-		page->printf_P(HTTP_TEXT_FIELD_INTEGER, F("Relay State Calculation: Deadzone/Deadband-Temperature (set here the same value as configured at Thermostat-Setup)"), "dz", 1, this->deadzoneTemp->getByte());
+		page->printf_P(HTTP_TEXT_FIELD_INTEGER, F("Deadzone temperature (1-5 &deg;C, match thermostat setup):"), "dz", 1, this->deadzoneTemp->getByte());
 
 		// FloorSensor 
-		page->printf_P(HTTP_CHECKBOX_OPTION, F("Floor Sensor enabled"),
+		page->printf_P(HTTP_CHECKBOX_OPTION, F("Floor Sensor"),
 		"fs", "fs", (this->floorSensor->getBoolean() ? HTTP_CHECKED : ""), "", F("Enabled"));
 
 		// Switch back from manual temo
-		page->printf_P(HTTP_CHECKBOX_OPTION, F("Switch back to Auto mode from manual at next schedule period change"),
+		page->printf_P(HTTP_CHECKBOX_OPTION, F("Switch back to Auto at next schedule period"),
 		"sb", "sb", (this->switchBackToAuto->getBoolean() ? HTTP_CHECKED : ""), "", F("Enabled"));
 
 		//ComboBox with weekday
     	byte dayOffset = getSchedulesDayOffset();
 		page->printf_P(HTTP_COMBOBOX_BEGIN, "Workday schedules:", "ws");
-    	page->printf_P(HTTP_COMBOBOX_ITEM, "0", (dayOffset == 0 ? HTTP_SELECTED : ""), F("Workday (1-5): Mon-Fri; Weekend (6 - 7): Sat-Sun"));
-    	page->printf_P(HTTP_COMBOBOX_ITEM, "1", (dayOffset == 1 ? HTTP_SELECTED : ""), F("Workday (1-5): Sun-Thu; Weekend (6 - 7): Fri-Sat"));
-    	page->printf_P(HTTP_COMBOBOX_ITEM, "2", (dayOffset == 2 ? HTTP_SELECTED : ""), F("Workday (1-5): Sat-Wed; Weekend (6 - 7): Thu-Fri"));
-    	page->printf_P(HTTP_COMBOBOX_ITEM, "3", (dayOffset == 3 ? HTTP_SELECTED : ""), F("Workday (1-5): Fri-Tue; Weekend (6 - 7): Wed-Thu"));
-    	page->printf_P(HTTP_COMBOBOX_ITEM, "4", (dayOffset == 4 ? HTTP_SELECTED : ""), F("Workday (1-5): Thu-Mon; Weekend (6 - 7): Tue-Wed"));
-    	page->printf_P(HTTP_COMBOBOX_ITEM, "5", (dayOffset == 5 ? HTTP_SELECTED : ""), F("Workday (1-5): Wed-Sun; Weekend (6 - 7): Mon-Tue"));
-    	page->printf_P(HTTP_COMBOBOX_ITEM, "6", (dayOffset == 6 ? HTTP_SELECTED : ""), F("Workday (1-5): Tue-Sat; Weekend (6 - 7): Sun-Mon"));
+    	page->printf_P(HTTP_COMBOBOX_ITEM, "0", (dayOffset == 0 ? HTTP_SELECTED : ""), F("Workday (1-5): Mon-Fri; Weekend (6-7): Sat-Sun"));
+    	page->printf_P(HTTP_COMBOBOX_ITEM, "1", (dayOffset == 1 ? HTTP_SELECTED : ""), F("Workday (1-5): Sun-Thu; Weekend (6-7): Fri-Sat"));
+    	page->printf_P(HTTP_COMBOBOX_ITEM, "2", (dayOffset == 2 ? HTTP_SELECTED : ""), F("Workday (1-5): Sat-Wed; Weekend (6-7): Thu-Fri"));
+    	page->printf_P(HTTP_COMBOBOX_ITEM, "3", (dayOffset == 3 ? HTTP_SELECTED : ""), F("Workday (1-5): Fri-Tue; Weekend (6-7): Wed-Thu"));
+    	page->printf_P(HTTP_COMBOBOX_ITEM, "4", (dayOffset == 4 ? HTTP_SELECTED : ""), F("Workday (1-5): Thu-Mon; Weekend (6-7): Tue-Wed"));
+    	page->printf_P(HTTP_COMBOBOX_ITEM, "5", (dayOffset == 5 ? HTTP_SELECTED : ""), F("Workday (1-5): Wed-Sun; Weekend (6-7): Mon-Tue"));
+    	page->printf_P(HTTP_COMBOBOX_ITEM, "6", (dayOffset == 6 ? HTTP_SELECTED : ""), F("Workday (1-5): Tue-Sat; Weekend (6-7): Sun-Mon"));
     	page->printf_P(HTTP_COMBOBOX_END);
 
 		page->printf_P(GMG_THERM_INFO);
@@ -1087,7 +928,7 @@ public:
 			//temperature
 			char str_temp[12];
 			double val = (double)(schedules[startAddr + period * 3 + 2]) / getTemperatureFactor();
-			dtostrf(val, 4, 1, str_temp);
+			dtostrf(val, 1, 1, str_temp);
 			snprintf(buf, size, "%s", str_temp );
 		}
 		//network->log()->verbose(PSTR("getSch %s->%s"), key, buf);
@@ -1102,21 +943,137 @@ public:
 		//network->log()->verbose(PSTR("Process period: %d, startAddr: %d"), period, startAddr);
 		if (key[2] == 'h') {
 			//hour
-			String timeStr = String(value);
-			timeStr = (timeStr.length() == 4 ? "0" + timeStr : timeStr);
-			byte hh = timeStr.substring(0, 2).toInt();
-			byte mm = timeStr.substring(3, 5).toInt();
+			String timeStr = String(value ? value : "");
+			timeStr.trim();
+			int colon = timeStr.indexOf(':');
+			if (colon <= 0) return;
+			byte hh = static_cast<byte>(timeStr.substring(0, colon).toInt());
+			byte mm = static_cast<byte>(timeStr.substring(colon + 1, colon + 3).toInt());
 			schedulesChanged = schedulesChanged || (schedules[startAddr + period * 3 + 1] != hh);
 			schedules[startAddr + period * 3 + 1] = hh;
 			schedulesChanged = schedulesChanged || (schedules[startAddr + period * 3 + 0] != mm);
 			schedules[startAddr + period * 3 + 0] = mm;
 		} else if (key[2] == 't') {
 			//temperature
-			byte tt = static_cast<byte>(lround(atof(value) * getTemperatureFactor()));
+			String tempStr = String(value ? value : "");
+			tempStr.trim();
+			tempStr.replace(",", ".");
+			byte tt = static_cast<byte>(lround(atof(tempStr.c_str()) * getTemperatureFactor()));
 			schedulesChanged = schedulesChanged || (schedules[startAddr + period * 3 + 2] != tt);
 			schedules[startAddr + period * 3 + 2] = tt;
 		}
     }
+
+	static bool parseTimeParamStr(const String& raw, byte& hhOut, byte& mmOut) {
+		String s = raw;
+		s.trim();
+		int c1 = s.indexOf(':');
+		if (c1 < 1 || c1 > 2) return false;
+		for (int i = 0; i < c1; i++) {
+			char ch = s.charAt(i);
+			if (ch < '0' || ch > '9') return false;
+		}
+		if (s.length() < static_cast<unsigned int>(c1 + 3)) return false;
+		char m1 = s.charAt(c1 + 1);
+		char m2 = s.charAt(c1 + 2);
+		if (m1 < '0' || m1 > '9' || m2 < '0' || m2 > '9') return false;
+		if (s.length() > static_cast<unsigned int>(c1 + 3) && s.charAt(c1 + 3) != ':') return false;
+		int hh = s.substring(0, c1).toInt();
+		int mm = s.substring(c1 + 1, c1 + 3).toInt();
+		if (hh < 0 || hh > 23 || mm < 0 || mm > 59) return false;
+		hhOut = static_cast<byte>(hh);
+		mmOut = static_cast<byte>(mm);
+		return true;
+	}
+
+	static bool parseTempParamStr(const String& raw, double& tOut) {
+		String s = raw;
+		s.trim();
+		s.replace(",", ".");
+		if (s.length() == 0) return false;
+		bool seenDigit = false;
+		bool seenDot = false;
+		for (unsigned int i = 0; i < s.length(); i++) {
+			char ch = s.charAt(i);
+			if (ch >= '0' && ch <= '9') {
+				seenDigit = true;
+			} else if (ch == '.' && !seenDot) {
+				seenDot = true;
+			} else {
+				return false;
+			}
+		}
+		if (!seenDigit) return false;
+		tOut = atof(s.c_str());
+		return true;
+	}
+
+	bool applyAndValidateSchedules(AsyncWebServerRequest* request, bool& changedOut, String& errorOut) {
+		byte backup[54];
+		memcpy(backup, schedules, sizeof(backup));
+		int minT = (getThermostatModel() == MODEL_BAC_002_ALW) ? 10 : 5;
+		double factor = getTemperatureFactor();
+		schedulesChanged = false;
+		changedOut = false;
+		errorOut = "";
+
+		for (int d = 0; d < 3; d++) {
+			char dc = SCHEDULES_DAYS[d];
+			const char* dayName = (d == 0) ? "Workdays" : ((d == 1) ? "Saturday" : "Sunday");
+			int prevMins = -1;
+			for (int p = 0; p < 6; p++) {
+				char pc = SCHEDULES_PERIODS[p];
+				char keyH[4];
+				char keyT[4];
+				snprintf(keyH, 4, "%c%ch", dc, pc);
+				snprintf(keyT, 4, "%c%ct", dc, pc);
+
+				String valH, valT;
+				if (!getParamVal(request, keyH, valH) || !getParamVal(request, keyT, valT)) {
+					memcpy(schedules, backup, sizeof(backup));
+					schedulesChanged = false;
+					errorOut = String(F("Invalid schedules: missing ")) + dayName + F(" P") + pc + F(".");
+					return false;
+				}
+				byte hh = 0, mm = 0;
+				double temp = 0.0;
+				if (!parseTimeParamStr(valH, hh, mm)) {
+					memcpy(schedules, backup, sizeof(backup));
+					schedulesChanged = false;
+					errorOut = String(F("Invalid schedules: ")) + dayName + F(" P") + pc + F(" time must be HH:MM.");
+					return false;
+				}
+				int mins = static_cast<int>(hh) * 60 + static_cast<int>(mm);
+				if (mins < prevMins) {
+					memcpy(schedules, backup, sizeof(backup));
+					schedulesChanged = false;
+					errorOut = String(F("Invalid schedules: ")) + dayName + F(" P") + pc + F(" must be after previous period.");
+					return false;
+				}
+				if (!parseTempParamStr(valT, temp) || temp < static_cast<double>(minT) || temp > 35.0) {
+					memcpy(schedules, backup, sizeof(backup));
+					schedulesChanged = false;
+					errorOut = String(F("Invalid schedules: ")) + dayName + F(" P") + pc + F(" temperature must be ") + String(minT) + F("-35 C.");
+					return false;
+				}
+				prevMins = mins;
+
+				long rounded = lround(temp * factor);
+				byte tt = static_cast<byte>(constrain(rounded, 0L, 255L));
+				int idx = d * 18 + p * 3;
+				if (schedules[idx + 0] != mm) { schedules[idx + 0] = mm; schedulesChanged = true; }
+				if (schedules[idx + 1] != hh) { schedules[idx + 1] = hh; schedulesChanged = true; }
+				if (schedules[idx + 2] != tt) { schedules[idx + 2] = tt; schedulesChanged = true; }
+			}
+		}
+
+		changedOut = schedulesChanged;
+		if (schedulesChanged) {
+			this->network->log()->notice(PSTR("Some schedules changed. Write to MCU..."));
+			this->schedulesToMcu();
+		}
+		return true;
+	}
 
     void sendSchedules(AsyncWebServerRequest* request) {
     	WStringStream* response = network->getMQTTResponseStream();
@@ -1165,6 +1122,9 @@ public:
 	}
 
     void schedulesToMcu() {
+    	if (this->schedulesDataPoint == 0x00) {
+    		this->schedulesDataPoint = (getThermostatModel() == MODEL_BAC_002_ALW) ? 0x68 : 0x65;
+    	}
     	if (receivedSchedules()) {
     		//Changed schedules from MQTT server, send to mcu
     		//send the changed array to MCU
@@ -1492,20 +1452,6 @@ public:
 		return out;
 	}
 
-	static String htmlEscapeAttr(const String& s) {
-		String out;
-		for (unsigned int i = 0; i < s.length(); i++) {
-			char c = s.charAt(i);
-			if (c == '&') out += F("&amp;");
-			else if (c == '"') out += F("&quot;");
-			else if (c == '\'') out += F("&#39;");
-			else if (c == '<') out += F("&lt;");
-			else if (c == '>') out += F("&gt;");
-			else out += c;
-		}
-		return out;
-	}
-
 	static bool parseBoolParam(const String& v) {
 		return v == F("1") || v == F("true") || v == F("on");
 	}
@@ -1612,8 +1558,78 @@ public:
 		return j;
 	}
 
+	void sendGzipProgmem(AsyncWebServerRequest* request, const char* contentType, const uint8_t* data, size_t len, const char* cacheControl) {
+		AsyncWebServerResponse* res = request->beginResponse_P(200, String(contentType), data, len);
+		res->addHeader(F("Content-Encoding"), F("gzip"));
+		res->addHeader(F("Cache-Control"), cacheControl);
+		request->send(res);
+	}
+
+	void sendJsonNoStore(AsyncWebServerRequest* request, int code, const String& body) {
+		AsyncWebServerResponse* res = request->beginResponse(code, String(F("application/json")), body);
+		res->addHeader(F("Cache-Control"), F("no-store, no-cache, must-revalidate"));
+		request->send(res);
+	}
+
+	String buildSchedulesJson() {
+		double prec = getTemperaturePrecision();
+		const char* stepStr = (prec >= 0.75) ? "1.0" : ((prec < 0.2) ? "0.1" : "0.5");
+		int minTemp = (getThermostatModel() == MODEL_BAC_002_ALW) ? 10 : 5;
+		bool rec = receivedSchedules();
+		String j = F("{\"received\":");
+		j += (rec ? F("true") : F("false"));
+		j += F(",\"step\":"); j += stepStr;
+		j += F(",\"minTemp\":"); j += String(minTemp);
+		j += F(",\"maxTemp\":35,\"schedules\":{");
+		char timeBuf[8];
+		char tempBuf[12];
+		bool first = true;
+		for (int d = 0; d < 3; d++) {
+			char dc = SCHEDULES_DAYS[d];
+			int startAddr = d * 18;
+			for (int p = 0; p < 6; p++) {
+				char pc = SCHEDULES_PERIODS[p];
+				int idx = startAddr + p * 3;
+				snprintf(timeBuf, sizeof(timeBuf), "%02u:%02u", schedules[idx + 1] % 24, schedules[idx + 0] % 60);
+				double t = static_cast<double>(schedules[idx + 2]) / getTemperatureFactor();
+				dtostrf(t, 1, 1, tempBuf);
+				if (!first) j += ',';
+				first = false;
+				j += '"'; j += dc; j += pc; j += F("h\":\""); j += timeBuf; j += '"';
+				j += F(",\""); j += dc; j += pc; j += F("t\":"); j += tempBuf;
+			}
+		}
+		j += F("}}");
+		return j;
+	}
+
+	void handleHttpApiSchedulesGet(AsyncWebServerRequest* request) {
+		if (request->hasParam(F("reload"))) {
+			queryAllDPs();
+		}
+		sendJsonNoStore(request, 200, buildSchedulesJson());
+	}
+
+	void handleHttpApiSchedulesPost(AsyncWebServerRequest* request) {
+		bool changed = false;
+		String errMsg;
+		if (!applyAndValidateSchedules(request, changed, errMsg)) {
+			String j = F("{\"ok\":false,\"error\":");
+			j += jsonEscape(errMsg.c_str());
+			j += '}';
+			sendJsonNoStore(request, 400, j);
+			return;
+		}
+		String j = F("{\"ok\":true,\"changed\":");
+		j += (changed ? F("true") : F("false"));
+		j += F(",\"message\":");
+		j += jsonEscape(changed ? "Schedules saved and sent to MCU." : "No changes detected.");
+		j += '}';
+		sendJsonNoStore(request, 200, j);
+	}
+
 	void sendStateJson(AsyncWebServerRequest* request) {
-		request->send(200, "application/json", buildStateJson());
+		sendJsonNoStore(request, 200, buildStateJson());
 	}
 
 	void handleHttpHomeDashboard(AsyncWebServerRequest* request) {
@@ -1621,20 +1637,11 @@ public:
 			sendStateJson(request);
 			return;
 		}
-		AsyncResponseStream* page = request->beginResponseStream("text/html", 4096U);
-		String initEsc = htmlEscapeAttr(buildStateJson());
-		String idxEsc = htmlEscapeAttr(String(network->getIdx()));
-		String verEsc = htmlEscapeAttr(network->getFirmwareVersion());
-		page->printf_P(PSTR("<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\">"
-		                    "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
-		                    "<title>%s</title>"
-		                    "<link rel=\"stylesheet\" href=\"/css?%s\">"
-		                    "<script defer src=\"/js?%s\"></script>"
-		                    "</head><body><div id=\"bodyDiv\">"),
-			idxEsc.c_str(), verEsc.c_str(), verEsc.c_str());
-		page->printf_P(HTTP_HOME_DASHBOARD_TMPL, initEsc.c_str(), idxEsc.c_str());
-		page->print(F("</div></body></html>"));
-		request->send(page);
+		if (!request->url().equals(F("/config"))) {
+			request->redirect("/config");
+			return;
+		}
+		sendGzipProgmem(request, "text/html; charset=utf-8", GMG_HOME_HTML_GZ, GMG_HOME_HTML_GZ_LEN, "no-cache, no-store, must-revalidate");
 	}
 
 	void handleHttpApiControl(AsyncWebServerRequest* request) {
@@ -1683,7 +1690,7 @@ public:
 
 	void handleHttpApiHassDiscovery(AsyncWebServerRequest* request) {
 		if (!network->isSupportingMqtt() || !network->isSupportingMqttHASS()) {
-			request->send(400, String(F("application/json")), String(F("{\"ok\":false,\"error\":\"MQTT or HASS autodiscovery is disabled\"}")));
+			sendJsonNoStore(request, 400, String(F("{\"ok\":false,\"error\":\"MQTT or HASS autodiscovery is disabled\"}")));
 			return;
 		}
 		String remVal;
@@ -1695,25 +1702,25 @@ public:
 		body += (remove ? F("true") : F("false"));
 		if (!ok) body += F(",\"error\":\"MQTT publish failed\"");
 		body += F("}");
-		request->send(ok ? 200 : 502, String(F("application/json")), body);
+		sendJsonNoStore(request, ok ? 200 : 502, body);
 	}
 
 	void webserverInitHook(AsyncWebServer* webServer) {
 #ifndef MINIMAL
 		webServer->on("/css", HTTP_GET, [this](AsyncWebServerRequest* request) {
-			network->replyStatic(request, String(F("text/css")), GMG_STYLE_CSS_GZ, GMG_STYLE_CSS_GZ_LEN, true);
+			sendGzipProgmem(request, "text/css; charset=utf-8", GMG_STYLE_CSS_GZ, GMG_STYLE_CSS_GZ_LEN, "public, max-age=86400");
 		});
 		webServer->on("/js", HTTP_GET, [this](AsyncWebServerRequest* request) {
-			network->replyStatic(request, String(F("application/javascript")), GMG_COMMON_JS_GZ, GMG_COMMON_JS_GZ_LEN, true);
+			sendGzipProgmem(request, "application/javascript; charset=utf-8", GMG_COMMON_JS_GZ, GMG_COMMON_JS_GZ_LEN, "public, max-age=86400");
 		});
 		webServer->on("/ui/home.js", HTTP_GET, [this](AsyncWebServerRequest* request) {
-			network->replyStatic(request, String(F("application/javascript")), GMG_HOME_JS_GZ, GMG_HOME_JS_GZ_LEN, true);
+			sendGzipProgmem(request, "application/javascript; charset=utf-8", GMG_HOME_JS_GZ, GMG_HOME_JS_GZ_LEN, "public, max-age=86400");
 		});
 		webServer->on("/ui/schedules.js", HTTP_GET, [this](AsyncWebServerRequest* request) {
-			network->replyStatic(request, String(F("application/javascript")), GMG_SCHEDULES_JS_GZ, GMG_SCHEDULES_JS_GZ_LEN, true);
+			sendGzipProgmem(request, "application/javascript; charset=utf-8", GMG_SCHEDULES_JS_GZ, GMG_SCHEDULES_JS_GZ_LEN, "public, max-age=86400");
 		});
 		webServer->on("/ui/weblog.js", HTTP_GET, [this](AsyncWebServerRequest* request) {
-			network->replyStatic(request, String(F("application/javascript")), GMG_WEBLOG_JS_GZ, GMG_WEBLOG_JS_GZ_LEN, true);
+			sendGzipProgmem(request, "application/javascript; charset=utf-8", GMG_WEBLOG_JS_GZ, GMG_WEBLOG_JS_GZ_LEN, "public, max-age=86400");
 		});
 		webServer->on("/config", HTTP_GET, [this](AsyncWebServerRequest* request) {
 			handleHttpHomeDashboard(request);
@@ -1723,6 +1730,12 @@ public:
 		});
 		webServer->on("/api/control", HTTP_POST, [this](AsyncWebServerRequest* request) {
 			handleHttpApiControl(request);
+		});
+		webServer->on("/api/schedules", HTTP_GET, [this](AsyncWebServerRequest* request) {
+			handleHttpApiSchedulesGet(request);
+		});
+		webServer->on("/api/schedules", HTTP_POST, [this](AsyncWebServerRequest* request) {
+			handleHttpApiSchedulesPost(request);
 		});
 		webServer->on("/api/hassdiscovery", HTTP_POST, [this](AsyncWebServerRequest* request) {
 			handleHttpApiHassDiscovery(request);

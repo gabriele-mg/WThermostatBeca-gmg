@@ -1,5 +1,28 @@
 # Changelog
 
+## Version 2026.12.2-gmg (2026-12-10)
+
+**Release:** [`v2026.12.2-gmg`](https://github.com/gabriele-mg/WThermostatBeca-gmg/releases/tag/v2026.12.2-gmg) · **Diff:** [`v2026.12.1-gmg...v2026.12.2-gmg`](https://github.com/gabriele-mg/WThermostatBeca-gmg/compare/v2026.12.1-gmg...v2026.12.2-gmg)
+
+Maintenance release focused on Web UI navigation stability on ESP8266, full mobile compatibility in the Weekly Schedules editor, and `.bin.gz` OTA file selection across mobile and desktop browsers.
+
+### Web UI Navigation & ESP8266 Memory Stability (`WBecaDevice.h`, `WLogDevice.h`, `ui/`, `pio/web_assets.py`)
+* **Zero-heap `/config` dashboard**: moved `/config` HTML out of `AsyncResponseStream` / `printf_P` into pre-compressed `PROGMEM` assets (`ui/home.html` → `GMG_HOME_HTML_GZ`), eliminating heap spikes and `503 Busy` / truncated responses during navigation.
+* **Sub-3 KB response payloads & canonical redirects**: moved the Weekly Schedules editor layout into `ui/schedules.js` (`GMG_SCHEDULES_JS_GZ`) so `/thermostat_schedules` (`730 B`) and `/thermostat` (`2,969 B`) stay under ESP8266 `AsyncResponseStream`'s `3,096 B` initial buffer; redirected `/config/` (`302` → `/config`) and aligned Home Assistant `configuration_url` to `/config`.
+* **Clean browser history & `bfcache` recovery**: converted legacy `GET <form action="/config">` (`Back to Home`) buttons to `<a class="btn" href="/config">` to eliminate `/config?` history pollution, normalized relative `save_*` form actions to `/save_*`, highlighted active navigation pills on `/save_*` routes with horizontal auto-scroll on a single-row 9-item `.top-bar`, added `WT.onLeave` cleanup for in-flight `AbortController` fetches and `/wslog` WebSockets on page leave (`pagehide` / navigation), slowed dashboard `/api/state` polling to `5s`, and added `pageshow` / `visibilitychange` state recovery.
+* **Deterministic cache busting**: added `__VER__` cache-busting query strings (`?2026.12.2-gmg`) across all static UI assets (`Cache-Control: public, max-age=86400`) and `Cache-Control: no-store, no-cache, must-revalidate` on JSON `/api/*` endpoints.
+
+### Weekly Schedules Editor & Mobile Layout (`WBecaDevice.h`, `ui/schedules.js`, `ui/style.css`, `ui/dial.js`)
+* **Fixed `< 10°C` encoding & JSON API (`WBecaDevice.h`)**: changed `getSchedulesValue()` from `dtostrf(val, 4, 1, ...)` to `dtostrf(val, 1, 1, ...)` (removing the leading space `" 5.0"` that broke WebKit inputs), added `schedulesDataPoint` fallback (`0x65`/`0x68`) in `schedulesToMcu()`, and added `GET` / `POST /api/schedules` sharing `applyAndValidateSchedules()` validation and rollback with `/save_thermostat_schedules`.
+* **iOS / Mobile compatibility & touch layout**: removed `required` attributes from hidden tabs, switched temperature fields to `<input type="text" inputmode="decimal">` with decimal comma support (`8,5`), added `−`/`+` steppers and auto-switch to the first invalid tab on validation errors, normalized `<input type="time">` sizing on iOS WebKit, stacked period rows (`Time` and `Temp (°C)`) on screens `<= 600px` with `44px` touch targets, aligned Workdays/Saturday/Sunday tabs into a 3-column equal grid, prevented timeline segment label clipping, added `env(safe-area-inset-*)` mobile padding and `16px` mobile inputs to avoid iOS auto-zoom, and guarded `setPointerCapture` in `ui/dial.js`.
+
+### OTA Firmware Upload Fix (`/firmware`, `ui/common.js`)
+* Removed the restrictive compound `accept='.bin, .bin.gz'` attribute on `/firmware` (`lib/WAdapter` remains unmodified upstream HTML) so browsers on iOS, Android, and desktop allow selecting `.bin.gz` compressed OTA images alongside `.bin`, paired with client-side extension and available flash-size checks.
+
+### Build Sizes (`2026.12.2-gmg`, ESP8266 1 MB)
+* **`wthermostat-2026.12.2-gmg`**: `476,896 B` `.bin` / `337,411 B` `.bin.gz` (Flash `46.2%` / `472,743 B`, RAM `42.1%` / `34,456 B`).
+* **`wthermostat-minimal-2026.12.2-gmg`**: `356,672 B` `.bin` / `254,597 B` `.bin.gz` (Flash `34.4%` / `352,515 B`, RAM `38.2%` / `31,280 B`).
+
 ## Version 2026.12.1-gmg (2026-12-10)
 
 Stable release (promoted from `2026.12.1-beta1-gmg`) introducing a modern, responsive **Dark / Light Web UI** and **HTTP JSON/Control API** inspired by [`labodj/WThermostatBeca-labo`](https://github.com/labodj/WThermostatBeca-labo), while keeping the `0x66/0xF1` EEPROM layout and `wthermostat-minimal` upgrade/downgrade paths intact.

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>WThermostat</title>
+  <link rel="stylesheet" href="/css?__VER__">
+  <script defer src="/js?__VER__"></script>
+  <script defer src="/ui/home.js?__VER__"></script>
+</head>
+<body>
+  <div id="bodyDiv">
+    <div id="wt-app">
+      <div class="top-bar">
+        <div class="brand-wrap">
+          <div class="brand-title"><span id="wt-name">WThermostat</span></div>
+          <div class="brand-sub" id="wt-meta">Loading device...</div>
+        </div>
+        <div class="top-actions">
+          <span id="wt-status" class="pill"><span class="dot"></span>Loading...</span>
+          <span id="wt-mqtt" class="pill" hidden><span class="dot"></span>MQTT</span>
+          <button type="button" class="btn btn-sm" data-theme-toggle>Theme</button>
+        </div>
+      </div>
+      <div class="dash-grid">
+        <div class="card dial-card">
+          <div id="wt-dial" class="dial"></div>
+          <div class="stepper-row">
+            <button type="button" id="wt-minus" class="step-btn" aria-label="Decrease target">-</button>
+            <button type="button" id="wt-power" class="power-btn is-off">Power Off</button>
+            <button type="button" id="wt-plus" class="step-btn" aria-label="Increase target">+</button>
+          </div>
+        </div>
+        <div class="stack">
+          <div class="card">
+            <div class="card-title">Mode</div>
+            <div id="wt-modes" class="segments"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Preset</div>
+            <div id="wt-presets" class="segments"></div>
+          </div>
+          <div class="card" id="wt-fan-card" hidden>
+            <div class="card-title">Fan Speed</div>
+            <div id="wt-fans" class="segments"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Controls</div>
+            <div class="toggle-list">
+              <div class="toggle-row">
+                <div class="toggle-label"><strong>Keypad Lock</strong><small>Disable physical touch buttons</small></div>
+                <button type="button" id="wt-lock" class="toggle-btn" aria-pressed="false"></button>
+              </div>
+              <div class="toggle-row">
+                <div class="toggle-label"><strong>Eco Mode</strong><small>Away energy-saving target</small></div>
+                <button type="button" id="wt-eco" class="toggle-btn" aria-pressed="false"></button>
+              </div>
+              <div class="toggle-row">
+                <div class="toggle-label"><strong>Switch Back to Auto</strong><small>Resume schedule on next period</small></div>
+                <button type="button" id="wt-switch-auto" class="toggle-btn" aria-pressed="false"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="program-card">
+        <div class="program-meta">
+          <strong>Schedule Program</strong>
+          <span id="wt-next-sched">Loading schedule...</span>
+        </div>
+        <a class="btn btn-sm btn-primary" href="/thermostat_schedules">Edit Schedules</a>
+      </div>
+      <details class="tools">
+        <summary>Settings &amp; Device Tools</summary>
+        <div class="tools-body">
+          <div class="nav-grid">
+            <a class="btn" href="/thermostat_schedules">Schedules</a>
+            <a class="btn" href="/thermostat">Thermostat Config</a>
+            <a class="btn" href="/clock">Clock &amp; NTP</a>
+            <a class="btn" href="/wifi">Wi-Fi &amp; MQTT</a>
+            <a class="btn" href="/logging">Logging Config</a>
+            <a class="btn" href="/logging_weblog">Live Weblog</a>
+            <a class="btn" href="/info">Device Info</a>
+            <a class="btn" href="/firmware">Firmware OTA</a>
+            <a class="btn btn-danger" href="/thermostat_reinit">Reinit MCU</a>
+            <a class="btn btn-danger" href="/reset" onclick="return confirm('Reboot thermostat?')">Reboot Device</a>
+          </div>
+          <div id="wt-hass-actions" class="action-bar" hidden>
+            <button type="button" id="wt-hass-add" class="btn btn-sm">Push HA Discovery</button>
+            <button type="button" id="wt-hass-del" class="btn btn-sm btn-danger">Remove HA Discovery</button>
+          </div>
+          <div id="wt-toast" class="toast"></div>
+        </div>
+      </details>
+    </div>
+  </div>
+</body>
+</html>

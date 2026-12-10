@@ -180,7 +180,7 @@ public:
 #ifdef MINIMAL
 			page->print(FPSTR(HTTP_WEBLOG_SCRIPT));
 #else
-			page->print(F("<script defer src=\"/ui/weblog.js\"></script>"));
+			page->printf_P(PSTR("<script defer src=\"/ui/weblog.js?%s\"></script>"), this->network->getFirmwareVersion().c_str());
 #endif
 		});
 		this->addPage(weblogPage);

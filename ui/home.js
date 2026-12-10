@@ -2,12 +2,14 @@
   'use strict';
 
   var WT = window.WT;
+  if (!WT) return;
   var app = WT.$('#wt-app');
   if (!app) return;
 
   var state = null;
   var pollTimer = null;
   var pendingSend = false;
+  var refreshCtrl = null;
   var dial = null;
 
   var elName = WT.$('#wt-name');
@@ -48,7 +50,9 @@
   function render() {
     if (!state) return;
 
-    elName.textContent = state.idx || 'WThermostat';
+    var devName = state.idx || 'WThermostat';
+    elName.textContent = devName;
+    document.title = devName + ' - Thermostat';
     elMeta.textContent = (state.model || '') + ' · v' + (state.version || '') +
       (state.ip ? ' · ' + state.ip : '');
 
@@ -138,7 +142,31 @@
     }
   }
 
+  function abortRefresh() {
+    if (refreshCtrl) {
+      try { refreshCtrl.abort(); } catch (e) {}
+      refreshCtrl = null;
+    }
+  }
+
+  function stopPolling() {
+    if (pollTimer) {
+      window.clearInterval(pollTimer);
+      pollTimer = null;
+    }
+    abortRefresh();
+  }
+
+  function startPolling() {
+    if (!pollTimer) {
+      pollTimer = window.setInterval(refresh, 5000);
+    }
+  }
+
+  if (WT.onLeave) WT.onLeave(stopPolling);
+
   function sendControl(params) {
+    abortRefresh();
     pendingSend = true;
     setToast('Updating...', '');
     WT.postForm('/api/control', params)
@@ -159,14 +187,19 @@
 
   function refresh() {
     if (document.hidden || pendingSend || (dial && dial.isDragging())) return;
-    WT.getJson('/api/state')
+    abortRefresh();
+    refreshCtrl = typeof AbortController === 'function' ? new AbortController() : null;
+    WT.getJson('/api/state', refreshCtrl ? { signal: refreshCtrl.signal } : {})
       .then(function (data) {
+        refreshCtrl = null;
         if (!pendingSend && !(dial && dial.isDragging())) {
           state = data;
           render();
         }
       })
-      .catch(function () {});
+      .catch(function () {
+        refreshCtrl = null;
+      });
   }
 
   dial = window.WTDial.create(WT.$('#wt-dial'), {
@@ -216,7 +249,6 @@
     });
   }
 
-  // Hydrate initial state embedded by server, then poll every 3s
   var initAttr = app.getAttribute('data-init');
   if (initAttr) {
     try {
@@ -226,8 +258,19 @@
   }
 
   refresh();
-  pollTimer = window.setInterval(refresh, 3000);
+  startPolling();
   document.addEventListener('visibilitychange', function () {
-    if (!document.hidden) refresh();
+    if (document.hidden) {
+      stopPolling();
+    } else {
+      pendingSend = false;
+      refresh();
+      startPolling();
+    }
+  });
+  window.addEventListener('pageshow', function () {
+    pendingSend = false;
+    refresh();
+    startPolling();
   });
 })();

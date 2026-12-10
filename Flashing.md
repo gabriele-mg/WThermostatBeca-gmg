@@ -12,7 +12,7 @@ There are 4 options to flash or update the firmware on the device:
 1. Use tuya-convert for flashing (only devices with pre-2020 Tuya firmware).
 2. Flashing device manually: Unplug and open the device, wire 4 cables and connect it to a programmer for ESP8266.
 3. Uploading WThermostat if you already have installed Tasmota or another Free Firmware.
-4. Upgrading or downgrading over the air (OTA) from an existing WThermostatBeca installation (including `1.22-fas` ↔ `2026.12.1-gmg` via `wthermostat-minimal`).
+4. Upgrading or downgrading over the air (OTA) from an existing WThermostatBeca installation (including `1.22-fas` ↔ `2026.12.2-gmg` via `wthermostat-minimal`).
 
 ## Download pre-built binaries
 
@@ -54,7 +54,7 @@ Steps to flash device running pre 2020 tuya-firmware using tuya-convert:
 
 1. Prepare Tuya-Convert, see <https://github.com/ct-Open-Source/tuya-convert#procedure>
 
-2. Download the `wthermostat-2026.12.1-gmg.bin` binary from <https://github.com/gabriele-mg/WThermostatBeca-gmg/releases> and place it in the ```/files/``` folder before starting the flash procedure.
+2. Download the `wthermostat-2026.12.2-gmg.bin` binary from <https://github.com/gabriele-mg/WThermostatBeca-gmg/releases> and place it in the ```/files/``` folder before starting the flash procedure.
 
 3. Connect device to 230 Volt
 
@@ -221,7 +221,7 @@ Erase flash:
 After erasing the flash, get the ESP in programming mode again.
 Write firmware (1MB)
 
-```esptool.py -p /dev/ttyUSB0 write_flash -fs 1MB 0x0 wthermostat-2026.12.1-gmg.bin```
+```esptool.py -p /dev/ttyUSB0 write_flash -fs 1MB 0x0 wthermostat-2026.12.2-gmg.bin```
 
 Example output from an earlier release:
 
@@ -277,9 +277,9 @@ If you upgrade from Klaus Ahrenbergs WThermostat all network settings will be ke
 ### Not Enough Space
 
 If you get `Not Enough Space` while upgrading:
-1. Flash the interim image **`wthermostat-minimal-2026.12.1-gmg.bin.gz`** (or `.bin`).
-2. **If upgrading from `1.22-fas` or `1.23.beta1-fas`**, do **not** save `/wifi` inside `-minimal` — open `http://<device_ip>/firmware` directly and upload **`wthermostat-2026.12.1-gmg.bin.gz`** so all thermostat, clock, and log settings are migrated intact.
-3. **If coming from Tasmota, virgin flash, or unreachable Wi-Fi**, configure Wi-Fi in `-minimal` (AP fallback is always enabled: SSID **`WThermostat-<chipId>`**, password **`12345678`**, open `http://192.168.4.1`) and then upload **`wthermostat-2026.12.1-gmg.bin.gz`**.
+1. Flash the interim image **`wthermostat-minimal-2026.12.2-gmg.bin.gz`** (or `.bin`).
+2. **If upgrading from `1.22-fas` or `1.23.beta1-fas`**, do **not** save `/wifi` inside `-minimal` — open `http://<device_ip>/firmware` directly and upload **`wthermostat-2026.12.2-gmg.bin.gz`** so all thermostat, clock, and log settings are migrated intact.
+3. **If coming from Tasmota, virgin flash, or unreachable Wi-Fi**, configure Wi-Fi in `-minimal` (AP fallback is always enabled: SSID **`WThermostat-<chipId>`**, password **`12345678`**, open `http://192.168.4.1`) and then upload **`wthermostat-2026.12.2-gmg.bin.gz`**.
 
 ### Back to tasmota
 
@@ -295,30 +295,31 @@ WThermostatBeca targets `1 MB` ESP8266 modules (`eagle.flash.1m.ld`):
 
 | Image | `.bin` size | `.bin.gz` size | Min free OTA space while running |
 | :--- | ---: | ---: | ---: |
-| `wthermostat-2026.12.1-gmg` *(Latest Stable)* | `475,568 B` | `333,025 B` | `~540 KB` |
-| `wthermostat-minimal-2026.12.1-gmg` | `356,672 B` | `254,599 B` | `659,456 B` |
-| `wthermostat-2026.12.0-gmg` *(Previous Stable)* | `449,552 B` | `313,194 B` | `569,344 B` |
+| `wthermostat-2026.12.2-gmg` *(Latest Stable)* | `476,896 B` | `337,411 B` | `~538 KB` |
+| `wthermostat-minimal-2026.12.2-gmg` | `356,672 B` | `254,597 B` | `659,456 B` |
+| `wthermostat-2026.12.1-gmg` *(Previous Stable)* | `475,568 B` | `333,025 B` | `~540 KB` |
+| `wthermostat-2026.12.0-gmg` | `449,552 B` | `313,194 B` | `569,344 B` |
 
-Both `.bin` and compressed `.bin.gz` images are supported directly in `/firmware` (including in `1.22-fas`). Using `.bin.gz` leaves over `200 KB` (`~325 KiB` compressed) of free OTA margin even during direct upgrades.
+Both `.bin` and compressed `.bin.gz` images are supported directly in `/firmware` (including in `1.22-fas`). Using `.bin.gz` leaves over `200 KB` (`~330 KiB` compressed) of free OTA margin even during direct upgrades.
 
 ### Upgrading from `1.22-fas` (or `1.23.beta1-fas`) to GMG Fork
 
 * **Direct OTA (recommended)**:
   1. Reboot the device from the Web-GUI (`http://<device_ip>/`) to free heap.
-  2. Go to `http://<device_ip>/firmware` and upload **`wthermostat-2026.12.1-gmg.bin.gz`**.
+  2. Go to `http://<device_ip>/firmware` and upload **`wthermostat-2026.12.2-gmg.bin.gz`**.
   3. After reboot, EEPROM migrates automatically (`0x64/0xF1` → `0x66/0xF1`): Wi-Fi, MQTT, NTP/TZ, thermostat model, floor sensor, `switchBackToAuto`, deadzone, weekday offset and log levels are preserved.
 * **Two-step OTA via `wthermostat-minimal` (or aborting back to `1.22-fas`)**:
-  1. Upload **`wthermostat-minimal-2026.12.1-gmg.bin.gz`** via `/firmware` and wait for reboot.
-  2. Do **not** save `/wifi` while in `-minimal`. Reopen `/firmware` and upload **`wthermostat-2026.12.1-gmg.bin.gz`** (application settings from `1.22-fas` migrate cleanly).
+  1. Upload **`wthermostat-minimal-2026.12.2-gmg.bin.gz`** via `/firmware` and wait for reboot.
+  2. Do **not** save `/wifi` while in `-minimal`. Reopen `/firmware` and upload **`wthermostat-2026.12.2-gmg.bin.gz`** (application settings from `1.22-fas` migrate cleanly).
   3. If you decide to abort while still running `-minimal` (and never saved `/wifi`), flashing `wthermostat-1.22-fas.bin.gz` back preserves 100% of original `1.22-fas` settings.
 
 ### Downgrading via `wthermostat-minimal`
 
 Always step through **`wthermostat-minimal-*.bin.gz`** when downgrading to `1.22-fas` or `1.23.beta1-fas`:
 
-1. Download **`wthermostat-minimal-2026.12.1-gmg.bin.gz`** from this fork's [Releases](https://github.com/gabriele-mg/WThermostatBeca-gmg/releases) and the target firmware (e.g., **`wthermostat-1.22-fas.bin.gz`** or **`wthermostat-1.23.beta1-fas.bin.gz`**) from [fashberg/WThermostatBeca/releases](https://github.com/fashberg/WThermostatBeca/releases).
+1. Download **`wthermostat-minimal-2026.12.2-gmg.bin.gz`** from this fork's [Releases](https://github.com/gabriele-mg/WThermostatBeca-gmg/releases) and the target firmware (e.g., **`wthermostat-1.22-fas.bin.gz`** or **`wthermostat-1.23.beta1-fas.bin.gz`**) from [fashberg/WThermostatBeca/releases](https://github.com/fashberg/WThermostatBeca/releases).
 2. Open `http://<device_ip>/` and click **Reboot** to free RAM.
-3. Open `http://<device_ip>/firmware`, upload **`wthermostat-minimal-2026.12.1-gmg.bin.gz`**, and wait ~15–30 seconds for reboot into `-minimal`.
+3. Open `http://<device_ip>/firmware`, upload **`wthermostat-minimal-2026.12.2-gmg.bin.gz`**, and wait ~15–30 seconds for reboot into `-minimal`.
 4. Reopen `http://<device_ip>/firmware`.
    * *Anti-brick SoftAP fallback*: `-minimal` forces AP fallback always active; if Wi-Fi fails after 10 connection attempts, connect to **`WThermostat-<chipId>`** (password **`12345678`**) and open **`http://192.168.4.1/firmware`**.
    * *Important*: Do **not** save `/wifi` in `-minimal` if downgrading to `1.23.beta1-fas` and wanting settings preserved (saving `/wifi` in `-minimal` writes isolated flag `0x66/0xFE`, preserving network settings and cleanly resetting application defaults).

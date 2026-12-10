@@ -2,6 +2,7 @@
   'use strict';
 
   var WT = window.WT;
+  if (!WT) return;
   var ta = WT.$('#t1');
   if (!ta) return;
 
@@ -13,6 +14,8 @@
 
   var paused = false;
   var ws = null;
+  var reconnectTimer = null;
+  var closedByLeave = false;
   var maxChars = 64000;
 
   function setStatus(kind, text) {
@@ -35,7 +38,27 @@
     }
   }
 
+  function closeWs() {
+    closedByLeave = true;
+    if (reconnectTimer) {
+      window.clearTimeout(reconnectTimer);
+      reconnectTimer = null;
+    }
+    if (ws) {
+      try { ws.close(); } catch (e) {}
+      ws = null;
+    }
+  }
+
+  if (WT.onLeave) WT.onLeave(closeWs);
+
   function connect() {
+    if (reconnectTimer) {
+      window.clearTimeout(reconnectTimer);
+      reconnectTimer = null;
+    }
+    if (ws && (ws.readyState === 0 || ws.readyState === 1)) return;
+    closedByLeave = false;
     var proto = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
     var url = proto + window.location.host + '/wslog';
     setStatus('warn', 'Connecting...');
@@ -49,8 +72,10 @@
       setStatus(paused ? 'warn' : 'ok', paused ? 'Paused' : 'Connected');
     };
     ws.onclose = function () {
+      ws = null;
+      if (closedByLeave) return;
       setStatus('err', 'Disconnected');
-      window.setTimeout(connect, 2500);
+      reconnectTimer = window.setTimeout(connect, 2500);
     };
     ws.onerror = function () {
       setStatus('err', 'Error');
@@ -87,6 +112,13 @@
       }
     });
   }
+
+  window.addEventListener('pageshow', function (ev) {
+    closedByLeave = false;
+    if ((ev && ev.persisted) || !ws || ws.readyState > 1) {
+      connect();
+    }
+  });
 
   connect();
 })();

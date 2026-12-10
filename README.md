@@ -2,7 +2,7 @@
 
 Local open-source firmware replacing Tuya's cloud module software on **ESP8266-based Beca, Moes, and Qiumi Wi-Fi thermostats** (`BHT-002`, `BHT-3000`, `BHT-6000`, `BAC-002` / `BAC-1000`). Control your thermostat from any browser on your LAN or integrate it with **Home Assistant** and **MQTT** — zero cloud dependencies, while the thermostat's MCU continues running its display, sensors, relay safety, and stored schedules.
 
-**Latest release: [`2026.12.1-gmg`](https://github.com/gabriele-mg/WThermostatBeca-gmg/releases/latest)** · [Web UI](#local-web-interface) · [Hardware](#hardware-compatibility) · [Upgrade & Downgrade](#upgrading--downgrading) · [Home Assistant](#home-assistant-integration) · [Changelog](Changes.md) · [Beta Channel](BETA.md)
+**Latest release: [`2026.12.2-gmg`](https://github.com/gabriele-mg/WThermostatBeca-gmg/releases/latest)** · [Web UI](#local-web-interface) · [Hardware](#hardware-compatibility) · [Upgrade & Downgrade](#upgrading--downgrading) · [Home Assistant](#home-assistant-integration) · [Changelog](Changes.md#version-2026122-gmg-2026-12-10) · [Beta Channel](BETA.md)
 
 [![Release](https://img.shields.io/github/v/release/gabriele-mg/WThermostatBeca-gmg?label=release)](https://github.com/gabriele-mg/WThermostatBeca-gmg/releases/latest)
 [![Beta Channel](https://img.shields.io/badge/beta%20channel-BETA.md-f59e0b)](BETA.md)
@@ -124,15 +124,15 @@ Both `.bin` and compressed `.bin.gz` images can be uploaded directly in `/firmwa
 | **GMG Fork → `1.22-fas`** | Required 2-step via `wthermostat-minimal-*.bin.gz` | **Clean EEPROM reset** (`1.22-fas` boots SoftAP `WThermostat-<chipId>` / `12345678`) |
 | **Klaus Ahrenberg → GMG Fork** | Direct `.bin.gz` or 2-step via `-minimal` | Wi-Fi kept; thermostat parameters reset to defaults |
 
-### Current OTA Images (`2026.12.1-gmg`)
-* **`wthermostat-2026.12.1-gmg.bin.gz`**: `333,025 B` (~325 KiB) / `.bin`: `475,568 B` (Flash `46.0%`, RAM `41.8%`) — supports direct `.bin.gz` OTA from `1.22-fas`.
-* **`wthermostat-minimal-2026.12.1-gmg.bin.gz`**: `254,599 B` (~249 KiB) / `.bin`: `356,672 B` (Flash `34.4%`, RAM `38.2%`) — use for 2-step upgrades if heap is tight, and **always** use as the interim step when downgrading.
+### Current OTA Images (`2026.12.2-gmg`)
+* **`wthermostat-2026.12.2-gmg.bin.gz`**: `337,411 B` (~330 KiB) / `.bin`: `476,896 B` (Flash `46.2%`, RAM `42.1%`) — supports direct `.bin.gz` OTA from `1.22-fas` and earlier `2026.12.x-gmg` builds ([Changelog](Changes.md#version-2026122-gmg-2026-12-10)).
+* **`wthermostat-minimal-2026.12.2-gmg.bin.gz`**: `254,597 B` (~249 KiB) / `.bin`: `356,672 B` (Flash `34.4%`, RAM `38.2%`) — use for 2-step upgrades if heap is tight, and **always** use as the interim step when downgrading.
 
 <details>
 <summary>Step-by-step downgrade procedure (back to 1.22-fas or 1.23.beta1-fas)</summary>
 
-1. Download **`wthermostat-minimal-2026.12.1-gmg.bin.gz`** from this fork's [Releases](https://github.com/gabriele-mg/WThermostatBeca-gmg/releases) and the target firmware from [fashberg/WThermostatBeca/releases](https://github.com/fashberg/WThermostatBeca/releases).
-2. Reboot the device, open `http://<device_ip>/firmware`, upload **`wthermostat-minimal-2026.12.1-gmg.bin.gz`**, and wait ~20s.
+1. Download **`wthermostat-minimal-2026.12.2-gmg.bin.gz`** from this fork's [Releases](https://github.com/gabriele-mg/WThermostatBeca-gmg/releases) and the target firmware from [fashberg/WThermostatBeca/releases](https://github.com/fashberg/WThermostatBeca/releases).
+2. Reboot the device, open `http://<device_ip>/firmware`, upload **`wthermostat-minimal-2026.12.2-gmg.bin.gz`**, and wait ~20s.
 3. Reopen `http://<device_ip>/firmware` (if Wi-Fi fails, `-minimal` activates SoftAP fallback `WThermostat-<chipId>` / `12345678` at `http://192.168.4.1/firmware`). Do **not** save `/wifi` if returning to `1.23.beta1-fas` and wanting settings preserved.
 4. Upload **`wthermostat-1.22-fas.bin.gz`** (or `1.23.beta1-fas.bin.gz`). On `1.22-fas`, EEPROM resets safely to defaults and starts SoftAP `WThermostat-<chipId>` for clean reconfiguration.
 
@@ -313,5 +313,5 @@ Compress for OTA with `gzip -9 -k build_output/firmware/wthermostat-*.bin`. Auto
 ## Reporting Issues
 
 When opening an issue on [GitHub Issues](https://github.com/gabriele-mg/WThermostatBeca-gmg/issues), please include:
-* Firmware version (`2026.12.1-gmg` or earlier), thermostat hardware model (e.g. `BHT-002-GBLW`), and MCU ID from `/info`.
+* Firmware version (`2026.12.2-gmg` or earlier), thermostat hardware model (e.g. `BHT-002-GBLW`), and MCU ID from `/info`.
 * Logs from `/logging_weblog` or MQTT (`tele/log`) — remember to remove Wi-Fi/MQTT credentials before posting.

@@ -118,7 +118,7 @@
     el.addEventListener('pointerdown', function (ev) {
       if (locked) return;
       dragging = true;
-      el.setPointerCapture(ev.pointerId);
+      try { el.setPointerCapture(ev.pointerId); } catch (e) {}
       var v = pointerToValue(ev);
       if (v !== currentTarget) {
         renderTarget(v);
