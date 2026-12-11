@@ -8,6 +8,7 @@
 #include "../lib/WAdapter/WAdapter/WPage.h"
 #include "WClock.h"
 #ifndef MINIMAL
+#include "WMdns.h"
 #include "web_assets_gz.h"
 #endif
 const static char GMG_THERM_INFO[]                  PROGMEM = R"=====(
@@ -1549,6 +1550,10 @@ public:
 		j += F(",\"mcuInit\":"); j += (isMcuInitialized() ? F("true") : F("false"));
 		j += F(",\"ip\":"); j += jsonEscape(network->getDeviceIp().toString().c_str());
 		j += F(",\"softAp\":"); j += (network->isSoftAP() ? F("true") : F("false"));
+		bool mdnsOn = (mdnsDevice != nullptr) && mdnsDevice->isMdnsEnabled();
+		String mdnsHost = mdnsOn ? mdnsDevice->getFqdn() : String("");
+		j += F(",\"mdnsEnabled\":"); j += (mdnsOn ? F("true") : F("false"));
+		j += F(",\"mdnsHost\":"); j += jsonEscape(mdnsHost.c_str());
 		j += F(",\"mqttSupported\":"); j += (network->isSupportingMqtt() ? F("true") : F("false"));
 		j += F(",\"mqttConnected\":"); j += (network->isMqttConnected() ? F("true") : F("false"));
 		j += F(",\"hassSupported\":"); j += (network->isSupportingMqttHASS() ? F("true") : F("false"));
@@ -1744,6 +1749,12 @@ public:
 		this->bindWebServerCalls(webServer);
 	}
 
+#ifndef MINIMAL
+	void setMdnsDevice(WMdnsDevice* m) {
+		this->mdnsDevice = m;
+	}
+#endif
+
 protected:
 
     byte getThermostatModel() {
@@ -1816,6 +1827,9 @@ private:
 	bool mcuInitialized;
 	bool mcuInitSawDpInState6;
 	int mcuInitializeState;
+#ifndef MINIMAL
+	WMdnsDevice* mdnsDevice = nullptr;
+#endif
 
     bool isSuppressingMcuTx() const {
     	return this->receivingDataFromMcu || this->internalStateUpdate;

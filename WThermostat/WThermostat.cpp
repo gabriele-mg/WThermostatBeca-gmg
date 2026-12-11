@@ -5,6 +5,7 @@
 #include "WBecaDevice.h"
 #include "WClock.h"
 #include "WLogDevice.h"
+#include "WMdns.h"
 #include "../lib/WAdapter/WAdapter/WNetworkDevice.h"
 #endif
 #define APPLICATION "WThermostat"
@@ -46,6 +47,7 @@ WNetworkDev *networkDevice;
 WLogDevice *logDevice;
 WBecaDevice *becaDevice;
 WClock *wClock;
+WMdnsDevice *mdnsDevice;
 #endif
 
 void setup() {
@@ -120,7 +122,12 @@ void setup() {
     network->addDevice(logDevice);
     network->log()->trace(F("Loading LogDevice Done (%d)"), ESP.getMaxFreeBlockSize());
 
-    if (!network->getSettings()->getSettingsNetworkIsCurrent() || !network->getSettings()->getSettingsApplicationIsCurrent()){
+    // mDNS responder & settings (must remain last to keep existing EEPROM offsets intact)
+    mdnsDevice = new WMdnsDevice(network);
+    network->addDevice(mdnsDevice);
+    becaDevice->setMdnsDevice(mdnsDevice);
+
+    if (!network->getSettings()->getSettingsNetworkIsCurrent() || !network->getSettings()->getSettingsApplicationIsCurrent() || mdnsDevice->needsSave()){
         network->deleteSettingsOld();
         network->log()->trace(F("Writing Config (%d)"), ESP.getMaxFreeBlockSize());
         #ifndef DEBUG

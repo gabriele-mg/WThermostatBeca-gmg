@@ -115,6 +115,26 @@
     applyTheme(isLight ? 'dark' : 'light');
   }
 
+  function sanitizeMdnsName(raw) {
+    var s = String(raw || '').toLowerCase().replace(/\s+/g, '');
+    while (s.slice(-6) === '.local') s = s.slice(0, -6);
+    var out = '';
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i);
+      if ((ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9')) {
+        out += ch;
+      } else if (ch === '-' || ch === '_' || ch === '.') {
+        if (out.length > 0 && out.charAt(out.length - 1) !== '-') out += '-';
+      }
+    }
+    while (out.length > 0 && out.charAt(out.length - 1) === '-') out = out.slice(0, -1);
+    if (out.length > 32) {
+      out = out.slice(0, 32);
+      while (out.length > 0 && out.charAt(out.length - 1) === '-') out = out.slice(0, -1);
+    }
+    return out;
+  }
+
   function enhanceLegacyPage() {
     var path = window.location.pathname || '/';
     var normPath = path === '/' ? '/config' : (path.indexOf('/save_') === 0 ? '/' + path.slice(6) : path);
@@ -167,6 +187,99 @@
     $$('form[action^="save_"]', bodyDiv).forEach(function (f) {
       f.setAttribute('action', '/' + f.getAttribute('action'));
     });
+
+    // Network config (/wifi): inject mDNS enable toggle + custom .local hostname editor
+    if (normPath === '/wifi' && !eb('mdnsWrap')) {
+      var netForm = $('form[action="/save_network"]', bodyDiv) || $('form', bodyDiv);
+      if (netForm) {
+        var mdnsWrap = document.createElement('div');
+        mdnsWrap.id = 'mdnsWrap';
+        mdnsWrap.hidden = true;
+        mdnsWrap.innerHTML =
+          '<input type="hidden" name="mdnsPresent" value="1">' +
+          '<div><input type="checkbox" name="mdnsEnabled" value="true" id="mdnsEnabled"> ' +
+            '<label for="mdnsEnabled"><strong>Enable mDNS (.local)</strong></label></div>' +
+          '<div id="mdnsGroup">' +
+            '<div class="mdns-preview"><span>LAN Address: <code id="mdnsPreview">-</code></span>' +
+              '<span id="mdnsModePill" class="pill">Default</span></div>' +
+            '<div><label for="mdnsCustom">Custom mDNS hostname (optional):</label>' +
+              '<div class="mdns-input-row">' +
+                '<input type="text" name="mdnsCustom" id="mdnsCustom" maxlength="32" autocomplete="off" autocapitalize="none" spellcheck="false">' +
+                '<span class="mdns-suffix">.local</span>' +
+              '</div>' +
+              '<small class="mdns-help">Lowercase, no spaces. Leave empty or clear to restore device name.</small>' +
+            '</div>' +
+            '<div class="action-bar">' +
+              '<button type="button" id="mdnsReset" class="btn btn-sm">Restore default</button>' +
+            '</div>' +
+          '</div>';
+        var anchor = eb('mqttGroup') || netForm.querySelector('button[type="submit"], input[type="submit"]');
+        if (anchor === eb('mqttGroup') && anchor.nextSibling) {
+          anchor.parentNode.insertBefore(mdnsWrap, anchor.nextSibling);
+        } else if (anchor) {
+          var anchorBox = anchor.closest('div') || anchor;
+          anchorBox.parentNode.insertBefore(mdnsWrap, anchorBox);
+        } else {
+          netForm.appendChild(mdnsWrap);
+        }
+
+        var serverDefault = '';
+        var enChk = eb('mdnsEnabled');
+        var grp = eb('mdnsGroup');
+        var customInp = eb('mdnsCustom');
+        var previewEl = eb('mdnsPreview');
+        var pillEl = eb('mdnsModePill');
+        var resetBtn = eb('mdnsReset');
+        var hostInp = $('input[name="i"]', netForm);
+
+        var currentDefault = function () {
+          var h = hostInp ? sanitizeMdnsName(hostInp.value) : '';
+          return h || serverDefault || 'wthermostat';
+        };
+        var syncMdnsUi = function () {
+          var en = !!(enChk && enChk.checked);
+          if (grp) grp.style.display = en ? 'block' : 'none';
+          var defName = currentDefault();
+          var customName = customInp ? sanitizeMdnsName(customInp.value) : '';
+          var isCust = customName.length > 0;
+          if (customInp) customInp.placeholder = defName;
+          if (previewEl) previewEl.textContent = 'http://' + (isCust ? customName : defName) + '.local';
+          if (pillEl) {
+            pillEl.textContent = isCust ? 'Custom' : 'Default';
+            pillEl.className = 'pill ' + (isCust ? 'ok' : '');
+          }
+          if (resetBtn) resetBtn.disabled = !isCust;
+        };
+
+        if (enChk) enChk.addEventListener('change', syncMdnsUi);
+        if (customInp) {
+          customInp.addEventListener('input', syncMdnsUi);
+          customInp.addEventListener('change', function () {
+            customInp.value = sanitizeMdnsName(customInp.value);
+            syncMdnsUi();
+          });
+        }
+        if (hostInp) hostInp.addEventListener('input', syncMdnsUi);
+        if (resetBtn && customInp) {
+          resetBtn.addEventListener('click', function () {
+            customInp.value = '';
+            syncMdnsUi();
+          });
+        }
+        netForm.addEventListener('submit', function () {
+          if (customInp) customInp.value = sanitizeMdnsName(customInp.value);
+        });
+
+        getJson('/api/mdns').then(function (data) {
+          if (!data || typeof data.enabled !== 'boolean') return;
+          serverDefault = data.defaultName || '';
+          if (enChk) enChk.checked = !!data.enabled;
+          if (customInp) customInp.value = data.customName || '';
+          mdnsWrap.hidden = false;
+          syncMdnsUi();
+        }).catch(function () {});
+      }
+    }
 
     // Thermostat settings: dim Floor Sensor when BAC-002-ALW is selected
     if (normPath === '/thermostat') {

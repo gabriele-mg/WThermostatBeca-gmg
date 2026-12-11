@@ -25,6 +25,7 @@ Steps are in general:
 * Go to 'Configure Network'
 * Fill out 'Hostname/Idx' (unique id of your choice), 'WiFi SSID' (only 2.4G, Name is case sensitive), 'Password' for WiFi
 * Optionally configure static network parameters ('IP Address', 'Netmask', 'Gateway', 'DNS1', 'DNS2') or leave them empty to use DHCP
+* **mDNS (`.local`)** is enabled by default using `<device_name>.local` (lowercase, all spaces removed). Inside `/wifi`, you can disable mDNS, enter an optional **Custom mDNS hostname**, or click **Restore default** to clear a custom value back to the device name before clicking **Save config and reboot**.
 * If you don't want to use MQTT, press 'Save Configuration' and wait for reboot of device.
 
 ![Network Configuration](docs/images/Setup_Network.png)  
@@ -42,7 +43,8 @@ Steps are in general:
 
 * After you have pressed "Save configuration" the thermostat reboots and tries to connect to the configured network
 * Now you have to find out the IP-Address of the device.
-  * Try to open `http://<hostname>.<domainname>/` - if your router (DHCP+DNS) supports it. The Hostname is what you have configured before
+  * Try to open `http://<device_name>.local` (or your custom `.local` hostname, when mDNS is enabled).
+  * Alternative: Try to open `http://<hostname>.<domainname>/` - if your router (DHCP+DNS) supports it. The Hostname is what you have configured before
   * Alternative: Connect to your router and check for the thermostat in Hostlist or check your DHCP-Server leases table
   * Alternative: After restart, the thermostat sends MQTT messages to topics 'devices/thermostat', 'devices/clock' and 'devices/logging' to let you know the IP and MQTT topic of the device. The json messages are looking like:
 

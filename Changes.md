@@ -1,5 +1,21 @@
 # Changelog
 
+## Version 2026.12.3-gmg (2026-12-11)
+
+**Release:** [`v2026.12.3-gmg`](https://github.com/gabriele-mg/WThermostatBeca-gmg/releases/tag/v2026.12.3-gmg) · **Diff:** [`v2026.12.2-gmg...v2026.12.3-gmg`](https://github.com/gabriele-mg/WThermostatBeca-gmg/compare/v2026.12.2-gmg...v2026.12.3-gmg)
+
+Feature release adding configurable **mDNS (`.local`)** LAN discovery enabled by default with optional custom hostname support in Network settings.
+
+### Configurable mDNS (`.local`) LAN Discovery (`WMdns.h`, `WThermostat.cpp`, `WBecaDevice.h`, `ui/`)
+* **Enabled by default (`<device_name>.local`)**: added `WMdnsDevice` (`#ifndef MINIMAL`) registering the mDNS HTTP/WebThings responder on Wi-Fi STA connection using the sanitized device name (lowercase, all whitespace stripped, max 32 chars, trailing `.local` removed) instead of the raw IP address.
+* **Custom hostname & restore to default (`/wifi`, `/save_network`)**: added **Enable mDNS (.local)** toggle, live `http://<name>.local` preview, `Default` / `Custom` status badge, **Custom mDNS hostname (optional)** field with `.local` suffix, and **Restore default** button inside Network settings (`ui/common.js`, `ui/style.css`), saved via the existing **Save config and reboot** button. Clearing or emptying the custom field restores the sanitized device name automatically.
+* **EEPROM compatibility & migration**: stores mDNS settings (`mdnsMagic=0xA5`, `mdnsFlags`, 32-byte `mdnsCustom`) at the tail of the existing `0x66/0xF1` EEPROM layout with single-commit initialization on upgrade from previous versions, keeping `1.22-fas` ↔ `wthermostat-minimal` upgrade/downgrade paths untouched.
+* **Diagnostics & API**: added `GET /api/mdns` (returns `enabled`, `isCustom`, `defaultName`, `customName`, `effectiveName`, `fqdn`, `active`), exposed `mdnsEnabled` and `mdnsHost` in `GET /api/state`, displayed the `.local` hostname in the home dashboard subtitle (`ui/home.js`), and added mDNS status and clickable link rows to `/info`.
+
+### Build Sizes (`2026.12.3-gmg`, ESP8266 1 MB)
+* **`wthermostat-2026.12.3-gmg`**: `482,064 B` `.bin` / `341,817 B` `.bin.gz` (Flash `46.7%` / `477,911 B`, RAM `42.2%` / `34,552 B`).
+* **`wthermostat-minimal-2026.12.3-gmg`**: `356,672 B` `.bin` / `254,599 B` `.bin.gz` (Flash `34.4%` / `352,515 B`, RAM `38.2%` / `31,280 B`).
+
 ## Version 2026.12.2-gmg (2026-12-10)
 
 **Release:** [`v2026.12.2-gmg`](https://github.com/gabriele-mg/WThermostatBeca-gmg/releases/tag/v2026.12.2-gmg) · **Diff:** [`v2026.12.1-gmg...v2026.12.2-gmg`](https://github.com/gabriele-mg/WThermostatBeca-gmg/compare/v2026.12.1-gmg...v2026.12.2-gmg)

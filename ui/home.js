@@ -54,7 +54,8 @@
     elName.textContent = devName;
     document.title = devName + ' - Thermostat';
     elMeta.textContent = (state.model || '') + ' · v' + (state.version || '') +
-      (state.ip ? ' · ' + state.ip : '');
+      (state.ip ? ' · ' + state.ip : '') +
+      (state.mdnsEnabled && state.mdnsHost ? ' · ' + state.mdnsHost : '');
 
     // Status pill
     var stClass = 'pill';

@@ -2,7 +2,7 @@
 
 Local open-source firmware replacing Tuya's cloud module software on **ESP8266-based Beca, Moes, and Qiumi Wi-Fi thermostats** (`BHT-002`, `BHT-3000`, `BHT-6000`, `BAC-002` / `BAC-1000`). Control your thermostat from any browser on your LAN or integrate it with **Home Assistant** and **MQTT** — zero cloud dependencies, while the thermostat's MCU continues running its display, sensors, relay safety, and stored schedules.
 
-**Latest release: [`2026.12.2-gmg`](https://github.com/gabriele-mg/WThermostatBeca-gmg/releases/latest)** · [Web UI](#local-web-interface) · [Hardware](#hardware-compatibility) · [Upgrade & Downgrade](#upgrading--downgrading) · [Home Assistant](#home-assistant-integration) · [Changelog](Changes.md#version-2026122-gmg-2026-12-10) · [Beta Channel](BETA.md)
+**Latest release: [`2026.12.3-gmg`](https://github.com/gabriele-mg/WThermostatBeca-gmg/releases/latest)** · [Web UI](#local-web-interface) · [Hardware](#hardware-compatibility) · [Upgrade & Downgrade](#upgrading--downgrading) · [Home Assistant](#home-assistant-integration) · [Changelog](Changes.md#version-2026123-gmg-2026-12-11) · [Beta Channel](BETA.md)
 
 [![Release](https://img.shields.io/github/v/release/gabriele-mg/WThermostatBeca-gmg?label=release)](https://github.com/gabriele-mg/WThermostatBeca-gmg/releases/latest)
 [![Beta Channel](https://img.shields.io/badge/beta%20channel-BETA.md-f59e0b)](BETA.md)
@@ -17,7 +17,7 @@ Local open-source firmware replacing Tuya's cloud module software on **ESP8266-b
 
 ## Local Web Interface
 
-Open `http://<device_ip>/config` for a responsive **Dark / Light** control dashboard with a touch-friendly 270° temperature dial (`0.5°C` device step, or `0.1°C` / `1.0°C` per hardware), live `/api/state` polling, mode/preset/switch toggles, next schedule preview, and unified subpages across desktop and mobile.
+Open `http://<device_name>.local` (via mDNS) or `http://<device_ip>/config` for a responsive **Dark / Light** control dashboard with a touch-friendly 270° temperature dial (`0.5°C` device step, or `0.1°C` / `1.0°C` per hardware), live `/api/state` polling, mode/preset/switch toggles, next schedule preview, and unified subpages across desktop and mobile.
 
 <picture>
   <source media="(max-width: 640px)" srcset="docs/images/Setup_Main_Mobile.png">
@@ -47,7 +47,7 @@ Day tabs (`Workdays 1–5`, `Saturday`, `Sunday`), a color-coded 24-hour thermal
 
 | Screen | Preview |
 | :--- | :--- |
-| **Network, Static IP &amp; MQTT** (`/wifi`) | <img src="docs/images/Setup_Network.png" width="520" alt="Network & MQTT settings"> |
+| **Network, Static IP, MQTT &amp; mDNS** (`/wifi`) | <img src="docs/images/Setup_Network.png" width="520" alt="Network & MQTT settings"> |
 | **Thermostat Settings** (`/thermostat`) | <img src="docs/images/Setup_Thermostat.png" width="520" alt="Thermostat settings"> |
 | **Clock &amp; DST Rules** (`/clock`) | <img src="docs/images/Setup_Clock.png" width="520" alt="Clock settings"> |
 | **Logging Levels** (`/logging`) | <img src="docs/images/Setup_Logging.png" width="520" alt="Logging settings"> |
@@ -64,14 +64,14 @@ Day tabs (`Workdays 1–5`, `Saturday`, `Sunday`), a color-coded 24-hour thermal
 
 | When you... | What the GMG fork improves over `1.22-fas` |
 | :--- | :--- |
-| **Open the device in a browser** | Modern Dark/Light dashboard at `/config` with live 270° rotary dial, instant `/api/control`, tabbed 24h timeline schedule editor with validation/rollback, WebLog pause/copy/status bar, confirmation before MCU reinit, extra diagnostics on `/info`, and fixed `GET /things/thermostat/schedules`. |
+| **Open the device in a browser** | Modern Dark/Light dashboard at `/config` with live 270° rotary dial, instant `/api/control`, configurable mDNS (`<device_name>.local`, enabled by default with optional custom hostname and reset to default on `/wifi`), tabbed 24h timeline schedule editor with validation/rollback, WebLog pause/copy/status bar, confirmation before MCU reinit, extra diagnostics on `/info`, and fixed `GET /things/thermostat/schedules`. |
 | **Use Home Assistant 2024–2026** | Rebuilt MQTT Discovery (`def_ent_id`, `"name": null`, `temp_unit: "C"`, numeric `min_temp`/`max_temp`/`temp_step`, LWT availability on all entities, `Child Lock` &amp; `Switch Back to Auto` config switches, clean retained cleanup on unused sensors, and on-demand MQTT/HTTP re-discovery). |
 | **Change target temp, modes, or schedules** | Preserves `schedulesMode` on `BHT-002` `mode="off"`, cleanly switches `AUTO → MANUAL` when `targetTemperature` changes, fixes Sunday `00:30` rollover underflow and `BAC-002`/`BHT-002` relay state calculation, and keeps EEPROM persistence for `switchBackToAuto` &amp; `logLevelWeb`. |
 | **Communicate with the Tuya MCU** | Bounds-checked `1024`-byte UART frame parser (`0x55 0x55 0xAA` resync, `250 ms` frame timeout, checksum recovery), `internalStateUpdate` anti-echo suppression, `mcuInitialize()` retry timers, leap-year &amp; timezone `parseTimeZone` fixes, and faster `5 ms` main loop. |
 | **Upgrade or downgrade OTA (1 MB flash)** | Compressed `.bin.gz` fits directly over `1.22-fas`, while `wthermostat-minimal` uses an isolated EEPROM flag (`0xFE`) with forced SoftAP anti-brick fallback for safe two-step upgrades and downgrades. |
 
 ### Full Feature List
-* **100% Local**: Wi-Fi Captive Portal initial setup (`WThermostat-<chipId>` / `12345678`), DHCP or Static IP, SoftAP fallback when Wi-Fi is unreachable or triggered via thermostat panel buttons, and WebThings support (HTTP `/things/thermostat` + mDNS autodiscovery).
+* **100% Local**: Wi-Fi Captive Portal initial setup (`WThermostat-<chipId>` / `12345678`), DHCP or Static IP, SoftAP fallback when Wi-Fi is unreachable or triggered via thermostat panel buttons, configurable mDNS (`<device_name>.local`, enabled by default with optional custom hostname in `/wifi`), and WebThings support (`/things/thermostat`).
 * **Clock &amp; LCD Workaround**: NTP sync, custom timezone &amp; DST rules, and 1-second LCD clock drift workaround.
 * **HVAC Profiles**:
   * **Heating (`BHT-002` / `BHT-3000` / `BHT-6000`)**: `off` / `auto` / `heat`, `eco` preset (`20°C`), optional external floor temperature probe (`floorTemperature`), and deadband Relay State Calculation without hardware mods.
@@ -124,15 +124,15 @@ Both `.bin` and compressed `.bin.gz` images can be uploaded directly in `/firmwa
 | **GMG Fork → `1.22-fas`** | Required 2-step via `wthermostat-minimal-*.bin.gz` | **Clean EEPROM reset** (`1.22-fas` boots SoftAP `WThermostat-<chipId>` / `12345678`) |
 | **Klaus Ahrenberg → GMG Fork** | Direct `.bin.gz` or 2-step via `-minimal` | Wi-Fi kept; thermostat parameters reset to defaults |
 
-### Current OTA Images (`2026.12.2-gmg`)
-* **`wthermostat-2026.12.2-gmg.bin.gz`**: `337,411 B` (~330 KiB) / `.bin`: `476,896 B` (Flash `46.2%`, RAM `42.1%`) — supports direct `.bin.gz` OTA from `1.22-fas` and earlier `2026.12.x-gmg` builds ([Changelog](Changes.md#version-2026122-gmg-2026-12-10)).
-* **`wthermostat-minimal-2026.12.2-gmg.bin.gz`**: `254,597 B` (~249 KiB) / `.bin`: `356,672 B` (Flash `34.4%`, RAM `38.2%`) — use for 2-step upgrades if heap is tight, and **always** use as the interim step when downgrading.
+### Current OTA Images (`2026.12.3-gmg`)
+* **`wthermostat-2026.12.3-gmg.bin.gz`**: `341,817 B` (~334 KiB) / `.bin`: `482,064 B` (Flash `46.7%`, RAM `42.2%`) — supports direct `.bin.gz` OTA from `1.22-fas` and earlier `2026.12.x-gmg` builds ([Changelog](Changes.md#version-2026123-gmg-2026-12-11)).
+* **`wthermostat-minimal-2026.12.3-gmg.bin.gz`**: `254,599 B` (~249 KiB) / `.bin`: `356,672 B` (Flash `34.4%`, RAM `38.2%`) — use for 2-step upgrades if heap is tight, and **always** use as the interim step when downgrading.
 
 <details>
 <summary>Step-by-step downgrade procedure (back to 1.22-fas or 1.23.beta1-fas)</summary>
 
-1. Download **`wthermostat-minimal-2026.12.2-gmg.bin.gz`** from this fork's [Releases](https://github.com/gabriele-mg/WThermostatBeca-gmg/releases) and the target firmware from [fashberg/WThermostatBeca/releases](https://github.com/fashberg/WThermostatBeca/releases).
-2. Reboot the device, open `http://<device_ip>/firmware`, upload **`wthermostat-minimal-2026.12.2-gmg.bin.gz`**, and wait ~20s.
+1. Download **`wthermostat-minimal-2026.12.3-gmg.bin.gz`** from this fork's [Releases](https://github.com/gabriele-mg/WThermostatBeca-gmg/releases) and the target firmware from [fashberg/WThermostatBeca/releases](https://github.com/fashberg/WThermostatBeca/releases).
+2. Reboot the device, open `http://<device_ip>/firmware`, upload **`wthermostat-minimal-2026.12.3-gmg.bin.gz`**, and wait ~20s.
 3. Reopen `http://<device_ip>/firmware` (if Wi-Fi fails, `-minimal` activates SoftAP fallback `WThermostat-<chipId>` / `12345678` at `http://192.168.4.1/firmware`). Do **not** save `/wifi` if returning to `1.23.beta1-fas` and wanting settings preserved.
 4. Upload **`wthermostat-1.22-fas.bin.gz`** (or `1.23.beta1-fas.bin.gz`). On `1.22-fas`, EEPROM resets safely to defaults and starts SoftAP `WThermostat-<chipId>` for clean reconfiguration.
 
@@ -238,9 +238,10 @@ mqtt:
 | Endpoint | Method | Purpose |
 | :--- | :--- | :--- |
 | `/config` | `GET` | Serves the HTML Web UI (or JSON state if `Accept: application/json`) |
-| `/api/state` | `GET` | Current thermostat, Wi-Fi/MQTT, schedule preview, and capability JSON |
+| `/api/state` | `GET` | Current thermostat, Wi-Fi/mDNS/MQTT, schedule preview, and capability JSON |
 | `/api/control` | `POST` | Form-encoded control (`power`, `targetTemperature`, `mode`, `preset`, `fanMode`, `ecoMode`, `locked`, `switchBackToAuto`) returning updated JSON |
 | `/api/hassdiscovery` | `POST` | Form param `remove=0` (publish) or `remove=1` (remove) Home Assistant MQTT discovery |
+| `/api/mdns` | `GET` | Current mDNS status, default/custom hostname, and active `.local` address |
 | `/things/thermostat/properties` | `GET` / `PUT` | WebThings properties JSON |
 | `/things/thermostat/schedules` | `GET` / `PUT` | Weekly schedule JSON (`w1h`–`w6t`, `a1h`–`a6t`, `u1h`–`u6t`) |
 
@@ -313,5 +314,5 @@ Compress for OTA with `gzip -9 -k build_output/firmware/wthermostat-*.bin`. Auto
 ## Reporting Issues
 
 When opening an issue on [GitHub Issues](https://github.com/gabriele-mg/WThermostatBeca-gmg/issues), please include:
-* Firmware version (`2026.12.2-gmg` or earlier), thermostat hardware model (e.g. `BHT-002-GBLW`), and MCU ID from `/info`.
+* Firmware version (`2026.12.3-gmg` or earlier), thermostat hardware model (e.g. `BHT-002-GBLW`), and MCU ID from `/info`.
 * Logs from `/logging_weblog` or MQTT (`tele/log`) — remember to remove Wi-Fi/MQTT credentials before posting.
